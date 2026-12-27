@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 ## Summary
 
+When `prefix` is omitted, the persona identifies the agent as an Xnovity Harness agent developed by Xnovity Softwares Private Limited. Explicit prefixes still replace that default, including an empty string.
+
 `dsh-persona` supplies a persona prefix and suffix through ordinary system sections. Mount it in a preset to customize that preset’s sessions, or globally to override deployment defaults. It can also make the prefix the complete system prompt, suppressing every other section, and turn off optional runtime context for its scope.
 
 ## Table of Contents
@@ -37,7 +39,7 @@ Mount this row inside a preset composition to give that preset’s sessions thei
 
 | Field | Default | Meaning |
 |---|---|---|
-| `prefix` | required | Persona prose rendered as the `deployment:persona-prefix` section |
+| `prefix` | Xnovity Harness agent identity | Persona prose rendered as the `deployment:persona-prefix` section |
 | `suffix` | `''` | Template for `deployment:persona-suffix`; omitted or empty text clears the suffix for this scope |
 | `complete` | `false` | Use only the rendered prefix as the system prompt; ignore the suffix |
 | `includeRuntimeContext` | `true` | Include optional runtime context for this agent scope; false suppresses optional contributions without disabling their owning services; required contributions remain |

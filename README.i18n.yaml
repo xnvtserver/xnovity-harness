@@ -2,33 +2,36 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
-/deepseek-harness:
-  en: f68c4f080ce55ff2
-  zh: 88a76d7f7f0b260e
-/deepseek-harness/developer-preview:
-  en: 4ef4d8a71ac143f0
-  zh: 1bfc3149ba8e5543
-/deepseek-harness/run:
+/xnovity-harness:
+  en: fe34435b08312a40
+  zh: 556dab9d2a944c53
+/xnovity-harness/developer-preview:
+  en: 0a6dde699af0211c
+  zh: 37bf36f6590d6fbe
+/xnovity-harness/run:
   en: 4e0248e4c6474fc6
   zh: eb2fb8d78c7d6bc0
-/deepseek-harness/run/run-from-npm:
-  en: e22005cd42e6cbad
-  zh: 0f536f4208df1d60
-/deepseek-harness/run/run-from-source:
-  en: 819e3f7c144d0d64
+/xnovity-harness/run/run-from-npm:
+  en: 82b1498eef41724a
+  zh: 757db536a98e8afb
+/xnovity-harness/run/run-from-source:
+  en: 572c69d541988252
   zh: de815f040975dba7
-/deepseek-harness/community-and-support:
-  en: 20acf6451fdc869b
-  zh: d06246dd019ecef7
-/deepseek-harness/contributing:
-  en: cabc2d3e9f8898bd
+/xnovity-harness/community-and-support:
+  en: a711b9e6bf20b442
+  zh: 649762884c928ea9
+/xnovity-harness/contributing:
+  en: 0210ad466e6713db
   zh: 83b6d238bae29ce3
-/deepseek-harness/development:
+/xnovity-harness/development:
   en: 803ca2b11b497bed
   zh: 8b4071eb0e7783ef
-/deepseek-harness/citation:
+/xnovity-harness/upstream-attribution:
+  en: 1983bc462a711b71
+  zh: 278d4888c3130a27
+/xnovity-harness/citation:
   en: 6704e9e5a8d49a91
   zh: 85c9cdd8d56f8e9d
-/deepseek-harness/license:
+/xnovity-harness/license:
   en: 926995344fc1c72b
   zh: c92fab5abf85932f

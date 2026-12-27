@@ -1,0 +1,63 @@
+# English migration ledger
+
+The migration changes language only. It preserves Cordis registrations, package and protocol identifiers, durable formats, security checks, and multilingual model input. Each batch records its exact files, review method, and verification before the next batch starts.
+
+## Baseline and scope
+
+- The repository's `git grep -n -I -P '\p{Han}'` produced 122,300 matching lines in 7,651 tracked paths at the start of this migration.
+- Classification by location: 34,677 lines in frozen archived Agent Notes; 56,619 in Chinese documentation copies; 5,929 in other Markdown; 15,463 in source or configuration; and 9,643 in test or fixture paths. These counts overlap only when a file has multiple purposes; the line categories are exclusive in the inventory script used for this baseline.
+- The initial documentation pairing verifier reported 1,296 synchronized pairs and five out-of-sync pairs affected by Xnovity branding edits. All five pairs have now been reviewed and re-recorded. The corpus-wide verifier checks 1,301 pairs and passes. Chinese copies stay in place under the existing pairing contract.
+- `pnpm run build`: passed after the branding changes. `pnpm run typecheck`: passed. Focused system-prompt, persona, desktop, publisher, account, sidebar, title, and hero tests passed after expected branding snapshots were updated. The focused PWA browser test could not start because Playwright Chromium is absent; manifest names and icon dimensions passed a direct local check.
+- The exact frozen archive, synchronized Chinese documentation, and vendored-source exceptions are listed in [english-only-exceptions.txt](english-only-exceptions.txt).
+
+## Batch log
+
+| Batch | Files | Language-only review | Verification | Status |
+| --- | --- | --- | --- | --- |
+| 1 | `scripts/translation-brief.ts` | Transpiled JavaScript unchanged with comments removed | 23 focused tests passed | Complete |
+| 2 | `packages/client/locale/src/client/settings-store.ts`, `ui-conversation` records and context meter, `ui-primitives` Toast, `ui-workspace` Rows | Transpiled JavaScript unchanged in five files | 116 focused tests passed | Complete |
+| 3 | `client-ui-forge` change card, address and format comments; `open-in-app` resolver; CUA activity labels | Transpiled JavaScript unchanged in five files | 164 focused tests passed | Complete |
+| 4 | `packages/client/ui-primitives/src/client/SearchBlock.tsx` | Transpiled JavaScript unchanged | 17 focused tests passed | Complete |
+| 5 | `packages/client/ui-schedule/src/client/schedule-format.ts` | Transpiled JavaScript unchanged; locale-specific date behavior retained | 39 focused tests passed | Complete |
+| 6 | `.github/ISSUE_TEMPLATE/{bug,feature,task}.md` | Frontmatter keys, headings, and template structure retained | Four focused issue-template tests passed | Complete |
+| 7 | `apps/desktop-publisher/src/desktop-publish-qualification.mjs`, matching preflight assertions and expected messages | JavaScript AST structure and `${remedy}` interpolation retained; qualification values and publish policy unchanged | 23 focused preflight tests passed | Complete |
+| 8 | `apps/desktop/scripts/windows-packaging-summary.mjs` and its focused test | JavaScript AST structure, environment keys, escaping, and table layout retained | Four focused tests passed, including standalone helper execution | Complete |
+| 9 | `scripts/cua-helper/build-inputs.ts` | AST structure, digest interpolation, and GitHub output key retained | 38 focused tests passed on host; sandbox Git spawn returned `EPERM` | Complete |
+| 10 | `packages/client/ui-theme/src/styles/gradient-shadow-text.css` | All CSS outside comments byte-identical to `HEAD`; token names and declarations retained | 29 focused theme tests passed | Complete |
+| 11 | `packages/mcp/mcp-client/src/oauth.ts` and its focused test | Static OAuth callback pages now carry one English message and the Xnovity title; callback flow, status codes, headers, and secret redaction unchanged | 29 focused OAuth tests passed on host; sandbox loopback server failed to start | Complete |
+| 12 | Root, Desktop, system-prompt, persona, and official-brand README pairs and their `.i18n.yaml` records | Restored root npm instructions and upstream citation, aligned bilingual headings and links, reviewed paired content before re-recording | Corpus-wide verifier: 1,301 pairs consistent | Complete |
+| 13 | Six identity-expectation test files, official-brand README pair, three production publishing examples, retained-release assertions | Corrected stale expected agent identity, restored required README skeleton, and restored the fixed production origin required by the existing security policy | 513 identity tests, 22 documentation tests, 24 desktop publishing tests, and 40 sampled workflow tests passed in focused runs | Complete |
+
+## Safety rule
+
+Do not translate a literal used by matching, parsing, persistence, a protocol, a fixture, or an external workflow without proving equivalent behavior. Record unresolved cases as exact-path exceptions. Preserve every archived Agent Note byte-for-byte.
+
+## Current inventory and limits
+
+The required `git grep -n -I -P '\p{Han}'` check now finds 122,215 matching lines in 7,629 tracked paths. The path-by-path inventory is `docs/english-migration-inventory.tsv`. This PCRE property also matches some punctuation and Han-script ranges used in regular expressions, so its count is a conservative scan result rather than a count of Chinese prose.
+
+The remaining paths are classified as follows:
+
+| Classification | Paths | Matching lines | Treatment |
+| --- | ---: | ---: | --- |
+| Frozen archive | 2,624 | 34,677 | Approved immutable exception; exact paths in `english-only-exceptions.txt`. |
+| Paired Chinese document | 1,301 | 56,490 | Required by the synchronized bilingual documentation contract; exact paths in `english-only-exceptions.txt`. |
+| Paired English document | 1,292 | 1,665 | Usually mandated language switchers or bilingual examples; retain while pairing contract applies. |
+| Localization resource | 863 | 12,767 | Retain existing user-facing locale choices and multilingual input capabilities. |
+| Vendored source | 93 | 1,900 | Upstream-pinned material; exact paths in `english-only-exceptions.txt`. |
+| Test or fixture review | 1,201 | 13,115 | Pending context review; Unicode fixtures, snapshots, and contract strings must not be translated blindly. |
+| Source or configuration review | 202 | 1,056 | Pending context review; matching, protocol, persisted, or generated values require behavior proof. |
+| Documentation review | 53 | 545 | Pending context review; includes synchronization rules, PR workflow templates, and connector skill examples. |
+
+The three pending-review classes are not certified as unavoidable exceptions. This migration does not claim English-only coverage. They remain in the inventory so a later context-aware batch can resume without guessing which paths were reviewed.
+
+## Verification checkpoint
+
+- `pnpm run typecheck`: 5 gates passed, 0 failed.
+- `pnpm run build`: 10 gates passed, 0 failed; Web, Desktop, Host, and Client bundles completed.
+- Corpus-wide `verify-translation-pairing`: 1,301 pairs checked, all consistent.
+- `git diff --check`: passed.
+- Complete `pnpm run test`: attempted after the first checkpoint. It reported failures across many files in a concurrent run and was interrupted before completion. Follow-up isolated runs passed after the identity, documentation, and publishing regressions below were corrected. The full suite is not certified green.
+- Full `pnpm run lint`: first run reported one sidebar indentation/length issue; corrected. A later whole-tree rerun was interrupted. Two-thread `oxlint` over every changed JavaScript/TypeScript file passed.
+
+The full `.github/issue-management/policy.test.mjs` test file cannot complete in the sandbox because unrelated cases spawn Bash, which returns `EPERM`. The four tests covering the changed issue templates passed with `--test-isolation=none`.

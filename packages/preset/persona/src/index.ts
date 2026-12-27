@@ -19,14 +19,17 @@ export const name = 'persona'
 /** The prompt registry this row contributes to. */
 export const inject = ['systemPrompt']
 
+/** Default deployment persona for Xnovity Harness. */
+export const XNOVITY_PERSONA_PREFIX = 'You are an Xnovity Harness agent developed by Xnovity Softwares Private Limited.'
+
 /** Plugin config: the persona text this composition contributes. */
 export interface Config {
   /**
-   * Persona prose rendered as the `deployment:persona-prefix` section. A template:
+   * Persona prose rendered as the `deployment:persona-prefix` section. Defaults to the Xnovity identity. A template:
    * complete `{{…}}` groups interpolate strictly against registered prompt
    * variables. Empty text drops the section at render, matching the registry.
    */
-  prefix: string
+  prefix?: string
   /**
    * Persona suffix template rendered after first-party guidance. Omitted or empty
    * text shadows the deployment suffix away; interpolation is strict.
@@ -40,7 +43,7 @@ export interface Config {
 
 /** Runtime schema for the persona row. */
 export const Config: z<Config> = z.object({
-  prefix: z.string().required(),
+  prefix: z.string().default(XNOVITY_PERSONA_PREFIX),
   suffix: z.string().default(''),
   complete: z.boolean().default(false),
   includeRuntimeContext: z.boolean().default(true),
@@ -55,7 +58,7 @@ export function apply(ctx: Context, config: Config): void {
   ctx.systemPrompt.section({
     name: PERSONA_PREFIX_SECTION,
     order: ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_PREFIX'),
-    text: config.prefix,
+    text: config.prefix ?? XNOVITY_PERSONA_PREFIX,
     complete: config.complete ?? false,
   })
   ctx.systemPrompt.section({

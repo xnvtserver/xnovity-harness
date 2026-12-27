@@ -1,19 +1,12 @@
-import { BrandWordmark, FishLogo } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { XnovityMark } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SidebarBrandMarkOwnerProps } from '@deepseek-ai/dsh-client-ui-sidebar/client'
 
-/**
- * Render the official mark with the presentation requested by its host surface.
- * @param props - Host-supplied mark presentation.
- * @returns the official whale mark.
- */
+/** Render the Xnovity mark in the host surface. */
 export function OfficialBrandMark({ size }: SidebarBrandMarkOwnerProps) {
-  return <FishLogo size={size} />
+  return <XnovityMark size={size} />
 }
 
-/**
- * Render the official name artwork without its independently slotted mark.
- * @returns the official name wordmark.
- */
+/** Render the product name alongside its independently slotted mark. */
 export function OfficialBrandName() {
-  return <BrandWordmark includeMark={false} />
+  return <span>Xnovity Harness</span>
 }

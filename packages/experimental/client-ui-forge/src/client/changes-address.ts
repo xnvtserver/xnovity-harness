@@ -81,7 +81,7 @@ export function parseChangesAddress(address: string): ChangesTarget | undefined 
 }
 
 /**
- * Name a changes view: 本地变更 for the local changes, #N 的变更 for a change request with a number.
+ * Name a changes view: "Local changes" for local changes, or "Changes for #N" for a numbered change request.
  * @param source - what the view shows.
  * @param t - forge panel copy.
  * @returns the title in the current language.

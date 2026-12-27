@@ -1,4 +1,4 @@
 
 Retained package: 123/2
 
-desktop publish: 该包跳过了公证（unnotarized）。请重新运行 macOS 打包，取消勾选“跳过公证”，完成公证和 stapling。当前产物仅限内部调试，不能发布到 test 或 production，也不能用于自动更新。打包成功后使用新的 run ID / attempt 发布；重跑当前发布任务无效。
+desktop publish: This package skipped notarization (unnotarized). Rebuild the macOS package without Skip notarization, then complete notarization and stapling. This artifact is for internal debugging only. It cannot be published to test or production or used for automatic updates. After a successful build, publish using the new run ID / attempt; rerunning this publish job will not work.

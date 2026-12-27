@@ -37,7 +37,7 @@ kind: "package-reference"
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
-| `prefix` | 必填 | 作为 `deployment:persona-prefix` 段落渲染的人设文本 |
+| `prefix` | Xnovity Harness 智能体身份 | 作为 `deployment:persona-prefix` 段落渲染的人设文本 |
 | `suffix` | `''` | `deployment:persona-suffix` 模板；省略或空文本会清除此作用域的后缀 |
 | `complete` | `false` | 仅将渲染后的前缀用作系统提示词；忽略后缀 |
 | `includeRuntimeContext` | `true` | 是否为此 agent 作用域包含可选运行时上下文；false 会抑制可选贡献，但不禁用拥有它们的服务；必需贡献仍会保留 |

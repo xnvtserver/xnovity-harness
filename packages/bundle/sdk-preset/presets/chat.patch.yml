@@ -12,7 +12,7 @@
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
-              prefix: 该助手为DeepSeek，由深度求索公司创造。
+              prefix: 你是 Xnovity Harness 的 AI 助手，由 Xnovity Softwares Private Limited 开发。
               complete: true
               includeRuntimeContext: false
           - id: optional-working-directory-context

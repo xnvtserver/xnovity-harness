@@ -109,10 +109,10 @@ export function unpackedDesktopPaths(artifacts, target) {
   const directory = join(artifacts, directories[target])
   if (!target.startsWith('mac-')) {
     const windows = target.startsWith('win-')
-    return { executable: join(directory, windows ? 'DeepSeek Harness.exe' : 'deepseek-harness'), resources: join(directory, 'resources') }
+    return { executable: join(directory, windows ? 'Xnovity Harness.exe' : 'xnovity-harness'), resources: join(directory, 'resources') }
   }
-  const root = join(directory, 'DeepSeek Harness.app', 'Contents')
-  return { executable: join(root, 'MacOS', 'DeepSeek Harness'), resources: join(root, 'Resources') }
+  const root = join(directory, 'Xnovity Harness.app', 'Contents')
+  return { executable: join(root, 'MacOS', 'Xnovity Harness'), resources: join(root, 'Resources') }
 }
 
 /**
