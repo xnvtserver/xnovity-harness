@@ -22,10 +22,23 @@ try {
   if (process.platform === 'darwin' || process.platform === 'linux') {
     const options = process.platform === 'linux'
       ? await linuxCommandOptions(homedir(), process.env.APPIMAGE, process.env.XDG_DATA_HOME, operation)
-      : { destination: '/usr/local/bin/dsh', launcher: join(resources, 'runtime', 'cli', 'bin', 'dsh'),
-        linkHelper: join(resources, 'runtime', 'cli', 'link-entry') }
-    const state = operation === 'inspect' ? await inspectFileCommand(options)
-      : operation === 'install' ? await installFileCommand(options, fingerprint) : await removeFileCommand(options, fingerprint)
+      : { destination: '/usr/local/bin/x', launcher: join(resources, 'runtime', 'cli', 'bin', 'x'),
+        linkHelper: join(resources, 'runtime', 'cli', 'link-entry'), refuseUnowned: true }
+    const alias = process.platform === 'linux'
+      ? { ...options, destination: join(homedir(), '.local', 'bin', 'dsh') }
+      : { ...options, destination: '/usr/local/bin/dsh', launcher: join(resources, 'runtime', 'cli', 'bin', 'dsh') }
+    let state: Awaited<ReturnType<typeof inspectFileCommand>>
+    if (operation === 'inspect') {
+      state = await inspectFileCommand(options)
+    } else if (operation === 'install') {
+      state = await installFileCommand(options, fingerprint)
+      const priorAlias = await inspectFileCommand(alias)
+      if (priorAlias.kind === 'missing') await installFileCommand(alias, priorAlias.fingerprint)
+    } else {
+      const priorAlias = await inspectFileCommand(alias)
+      if (priorAlias.managed) await removeFileCommand(alias, priorAlias.fingerprint)
+      state = await removeFileCommand(options, fingerprint)
+    }
     process.stdout.write(JSON.stringify({ ok: true, state: {
       ...state, ...'registrationError' in options ? { registrationError: options.registrationError } : {},
     } }) + '\n')

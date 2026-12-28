@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-该组合包独立组成 `cua-mcp` profile，即 Computer Use 的 MCP stdio 服务器。每个 DSH 安装都以随附模板提供这个 profile，因此 `dsh --profile cua-mcp` 无需任何准备步骤，就能向一个 MCP 客户端提供 `cua_get_api_reference`、`cua_run_code` 与 `cua_reset`。该 profile 只由本组合包构成：不加载任何模型适配器、提示侧工具或遥测行。一个连接拥有一个 Agent，其程序在多次调用之间于内存中保留应用与窗口对象。默认由客户端处理应用访问和系统鼠标、键盘控制请求。模型由接入的 harness 提供。
+该组合包独立组成 `cua-mcp` profile，即 Computer Use 的 MCP stdio 服务器。每个 DSH 安装都以随附模板提供这个 profile，因此 `x --profile cua-mcp` 无需任何准备步骤，就能向一个 MCP 客户端提供 `cua_get_api_reference`、`cua_run_code` 与 `cua_reset`。该 profile 只由本组合包构成：不加载任何模型适配器、提示侧工具或遥测行。一个连接拥有一个 Agent，其程序在多次调用之间于内存中保留应用与窗口对象。默认由客户端处理应用访问和系统鼠标、键盘控制请求。模型由接入的 harness 提供。
 
 ## 目录
 
@@ -28,7 +28,7 @@ kind: "package-bundle"
 
 ### 启动服务器
 
-`dsh --profile cua-mcp` 就是 stdio 命令，源码检出在 `pnpm run build` 之后通过 `pnpm dsh` 运行它。`cua-mcp` 是随附 profile：首次启动时按模板在 Harness home（`$DSH_HOME`，默认 `~/.dsh`）下创建它，只含本组合包这一层。组合包是 `dsh` 安装的运行时依赖，因此不涉及 pnpm、registry 或网络。home 中已有的 `cua-mcp` profile 按原样加载。不要把组合包加进组合了 `dsh-base` 的 profile：两套组合声明同样的行 id，插件页也因此隐藏本组合包。
+`x --profile cua-mcp` 就是 stdio 命令，源码检出在 `pnpm run build` 之后通过 `pnpm dsh` 运行它。`cua-mcp` 是随附 profile：首次启动时按模板在 Harness home（`$DSH_HOME`，默认 `~/.dsh`）下创建它，只含本组合包这一层。组合包是 `dsh` 安装的运行时依赖，因此不涉及 pnpm、registry 或网络。home 中已有的 `cua-mcp` profile 按原样加载。不要把组合包加进组合了 `dsh-base` 的 profile：两套组合声明同样的行 id，插件页也因此隐藏本组合包。
 
 Python runtime wheel 自带同一份安装：把它的可执行程序用作 stdio 命令，并使用 harness 以 `DSH_HOME` 传入的 home：
 
@@ -40,7 +40,7 @@ command = [*resolve_bundled_launch_args(), "--profile", "cua-mcp"]  # the MCP st
 
 ### 接入客户端
 
-`dsh --profile cua-mcp` 就是 stdio 命令，`--help` 打印它自己的帮助。客户端配置项以绝对路径指向安装的 `dsh` 可执行程序，传入 `--profile cua-mcp`，在服务器应使用非默认 Harness home 时设置 `DSH_HOME`，用 `DSH_CUA_CONSENT` 设置授权模式，并在程序应工作于默认工作区之外的目录时设置 `DSH_CUA_WORKSPACE`；源码检出在 `pnpm run build` 之后以 `node` 为命令、`<checkout>/apps/cli/lib/bin.js` 为首个参数。Codex 在 `~/.codex/config.toml` 中加入：
+`x --profile cua-mcp` 就是 stdio 命令，`--help` 打印它自己的帮助。客户端配置项以绝对路径指向安装的 `dsh` 可执行程序，传入 `--profile cua-mcp`，在服务器应使用非默认 Harness home 时设置 `DSH_HOME`，用 `DSH_CUA_CONSENT` 设置授权模式，并在程序应工作于默认工作区之外的目录时设置 `DSH_CUA_WORKSPACE`；源码检出在 `pnpm run build` 之后以 `node` 为命令、`<checkout>/apps/cli/lib/bin.js` 为首个参数。Codex 在 `~/.codex/config.toml` 中加入：
 
 ```toml
 [mcp_servers.dsh_cua]

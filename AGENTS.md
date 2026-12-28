@@ -14,7 +14,7 @@ Public APIs are pre-stable; update every consumer. Follow [version/status](docs/
 
 Record each externally perceptible breaking change immediately in an [upgrade guide](.agents/skills/dsh-create-upgrade-guide/SKILL.md).
 
-**Application launch.** Only `dsh` profiles launch supported Node apps; package bins, demos, and public SDK argv escapes are forbidden ([rule](docs/architecture.md#application-launch)).
+**Application launch.** Only `x` profiles (or the compatible `dsh` alias) launch supported Node apps; package bins, demos, and public SDK argv escapes are forbidden ([rule](docs/architecture.md#application-launch)).
 
 ## Repository layout
 
@@ -44,7 +44,7 @@ pnpm run build          # build:artifacts + build:check concurrently (or run sep
 pnpm run hygiene        # publint + workspace/package/dependency + NodeNext consumer checks
 pnpm run test:docs      # quick doc gates (full doc + website build: pnpm run doc-sync)
 pnpm run dev:web | dev:desktop  # build:artifacts then launch (start:* skips build; make web|dev-web|desktop|dev-desktop|build)
-pnpm dsh --profile headless "task"  # run from source (needs DEEPSEEK_API_KEY)
+pnpm x --profile headless "task"  # run from source (needs DEEPSEEK_API_KEY)
 ```
 
 Full script and test-tier inventories live in [`package.json`](package.json), [development.md](docs/development.md), and [testing.md](docs/testing.md). Run `pnpm run check:windows-wine` only when diagnosing a known Windows failure (needs wine; CI owns this signal).

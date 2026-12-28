@@ -23,19 +23,21 @@ async function fixture() {
   return { home, data, link, image, options, install }
 }
 
-it.runIf(process.platform === 'linux')('preserves the previous command through repair and removal even after the AppImage disappears', async () => {
-  const { home, link, image, data, options, install } = await fixture()
+it.runIf(process.platform === 'linux')('preserves the previous dsh alias through repair and removal even after the AppImage disappears', async () => {
+  const { home, link, image, data, options } = await fixture()
+  const legacy = { ...options, destination: join(home, '.local', 'bin', 'dsh'), refuseUnowned: false }
+  const installLegacy = async () => installFileCommand(legacy, (await inspectFileCommand(legacy)).fingerprint)
   await mkdir(join(home, '.local', 'bin'), { recursive: true })
-  await writeFile(options.destination, 'previous')
-  expect(await install()).toMatchObject({ managed: true, available: true })
-  expect(await install()).toMatchObject({ managed: true, available: true })
+  await writeFile(legacy.destination, 'previous')
+  expect(await installLegacy()).toMatchObject({ managed: true, available: true })
+  expect(await installLegacy()).toMatchObject({ managed: true, available: true })
   await unlink(image)
   await unlink(link)
   const remove = await linuxCommandOptions(home, image, data, 'remove')
-  const broken = await inspectFileCommand(remove)
+  const broken = await inspectFileCommand({ ...remove, destination: legacy.destination })
   expect(broken).toMatchObject({ managed: true, available: false })
-  await removeFileCommand(remove, broken.fingerprint)
-  expect(await readFile(options.destination, 'utf8')).toBe('previous')
+  await removeFileCommand({ ...remove, destination: legacy.destination }, broken.fingerprint)
+  expect(await readFile(legacy.destination, 'utf8')).toBe('previous')
 })
 
 it.runIf(process.platform === 'linux')('rejects a stale desktop target and preserves user edits to the command', async () => {
@@ -48,18 +50,27 @@ it.runIf(process.platform === 'linux')('rejects a stale desktop target and prese
   expect(await readFile(options.destination, 'utf8')).toBe('replacement')
 })
 
+it.runIf(process.platform === 'linux')('refuses to replace an unrelated x command', async () => {
+  const { home, options } = await fixture()
+  await mkdir(join(home, '.local', 'bin'), { recursive: true })
+  await writeFile(options.destination, 'unrelated executable', { mode: 0o755 })
+  const observed = await inspectFileCommand(options)
+  await expect(installFileCommand(options, observed.fingerprint)).rejects.toMatchObject({ code: 'EEXIST' })
+  expect(await readFile(options.destination, 'utf8')).toBe('unrelated executable')
+})
+
 it.runIf(process.platform === 'linux')('resets SIGTERM for the mount, forwards CLI arguments and exit status, and diagnoses a missing image', async () => {
   const { home, image, options, install } = await fixture()
   const bin = join(home, 'resources/runtime/cli/bin')
   await mkdir(bin, { recursive: true })
-  await writeFile(join(bin, 'dsh'), '#!/bin/bash\nprintf "%s\\n" "$PWD" "$@" "$APPIMAGE_EXTRACT_AND_RUN" "$TARGET_APPIMAGE"\nexit 42\n', { mode: 0o755 })
+  await writeFile(join(bin, 'x'), '#!/bin/bash\nprintf "%s\\n" "$PWD" "$@" "$APPIMAGE_EXTRACT_AND_RUN" "$TARGET_APPIMAGE"\nexit 42\n', { mode: 0o755 })
   await install()
   const run = () => promisify(execFile)('/usr/bin/env', ['--ignore-signal=TERM', options.destination, 'a b', '$HOME'], {
     cwd: home, env: { TEST_MOUNT: home, APPIMAGE_EXTRACT_AND_RUN: '1', TARGET_APPIMAGE: 'other' },
   })
   await expect(run()).rejects.toMatchObject({ code: 42, stdout: home + '\na b\n$HOME\n1\nother\n', stderr: '' })
   await chmod(image, 0o600)
-  await expect(run()).rejects.toMatchObject({ code: 127, stdout: '', stderr: 'dsh: AppImage unavailable. Launch Xnovity Harness from its new location or repair the command.\n' })
+  await expect(run()).rejects.toMatchObject({ code: 127, stdout: '', stderr: 'x: AppImage unavailable. Launch Xnovity Harness from its new location or repair the command.\n' })
 })
 
 it.runIf(process.platform === 'linux').each(['direct', 'alias'])('protects the AppImage at the command path (%s) before and after confirmation', async (mode) => {
@@ -71,7 +82,7 @@ it.runIf(process.platform === 'linux').each(['direct', 'alias'])('protects the A
   const alias = join(home, 'alias')
   await symlink(bin, alias)
   await unlink(link)
-  await symlink(mode === 'direct' ? options.destination : join(alias, 'dsh'), link)
+  await symlink(mode === 'direct' ? options.destination : join(alias, 'x'), link)
   await expect(inspectFileCommand(options)).rejects.toMatchObject({ code: 'EIMAGECONFLICT' })
   await expect(installFileCommand(options, before.fingerprint)).rejects.toMatchObject({ code: 'EIMAGECONFLICT' })
   expect(await readFile(link, 'utf8')).toBe('AppImage')

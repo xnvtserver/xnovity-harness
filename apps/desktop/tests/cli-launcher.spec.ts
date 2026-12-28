@@ -41,7 +41,7 @@ function fixture() {
     'process.exitCode = 23',
     '',
   ].join('\n'))
-  const command = join(cli, 'bin', platform === 'win32' ? 'dsh.cmd' : 'dsh')
+  const command = join(cli, 'bin', platform === 'win32' ? 'x.cmd' : 'x')
   function start(args: string[], executable = command) {
     // cmd fixture inputs contain no metacharacters; POSIX cases exercise literal expansion characters separately.
     const child = platform === 'win32'
@@ -73,6 +73,20 @@ it('preserves common arguments, cwd, environment, binary input, stderr and exit 
   expect(await run.closed, run.stderr()).toBe(23)
   expect(JSON.parse(run.stdout())).toEqual({ args, cwd: f.root, value: 'kept', nodeMode: '1', input: input.toString('hex') })
   expect(run.stderr()).toBe('separate stderr\n')
+})
+
+it('keeps dsh as a launcher alias with the same arguments and entry point', async () => {
+  const f = fixture()
+  const alias = join(dirname(f.command), process.platform === 'win32' ? 'dsh.cmd' : 'dsh')
+  const args = ['--version', 'literal value']
+  const primary = f.start(args)
+  primary.child.stdin.end()
+  expect(await primary.closed).toBe(23)
+  const legacy = f.start(args, alias)
+  legacy.child.stdin.end()
+  expect(await legacy.closed).toBe(23)
+  expect(legacy.stdout()).toBe(primary.stdout())
+  expect(legacy.stderr()).toBe(primary.stderr())
 })
 
 it.skipIf(process.platform === 'win32')('resolves chained command symlinks without expanding argument contents', async () => {

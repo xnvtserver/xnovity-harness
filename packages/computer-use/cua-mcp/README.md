@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This bundle composes the standalone `cua-mcp` profile, an MCP stdio server for Computer Use. Every DSH installation ships the profile as a template, so `dsh --profile cua-mcp` serves `cua_get_api_reference`, `cua_run_code`, and `cua_reset` to one MCP client without a setup step. The profile is this bundle alone: no model adapter, prompt-side tool, or telemetry row loads. One connection owns one Agent whose programs keep application and window objects in memory between calls. By default, the client handles requests for app access and system mouse and keyboard control. The connected harness owns the model.
+This bundle composes the standalone `cua-mcp` profile, an MCP stdio server for Computer Use. Every DSH installation ships the profile as a template, so `x --profile cua-mcp` serves `cua_get_api_reference`, `cua_run_code`, and `cua_reset` to one MCP client without a setup step. The profile is this bundle alone: no model adapter, prompt-side tool, or telemetry row loads. One connection owns one Agent whose programs keep application and window objects in memory between calls. By default, the client handles requests for app access and system mouse and keyboard control. The connected harness owns the model.
 
 ## Table of Contents
 
@@ -28,7 +28,7 @@ This bundle composes the standalone `cua-mcp` profile, an MCP stdio server for C
 
 ### Start the server
 
-`dsh --profile cua-mcp` is the stdio command; a source checkout runs it through `pnpm dsh` after `pnpm run build`. `cua-mcp` is a shipped profile: the first start creates it under the Harness home (`$DSH_HOME`, by default `~/.dsh`) from its template, with this bundle as the only layer. The bundle is a runtime dependency of the `dsh` installation, so no pnpm, registry, or network access is involved. A `cua-mcp` profile that already exists in the home is loaded as it is. Do not add the bundle to a profile that composes `dsh-base`: both compositions declare the same row ids, which is also why the plugin page hides this bundle.
+`x --profile cua-mcp` is the stdio command; a source checkout runs it through `pnpm dsh` after `pnpm run build`. `cua-mcp` is a shipped profile: the first start creates it under the Harness home (`$DSH_HOME`, by default `~/.dsh`) from its template, with this bundle as the only layer. The bundle is a runtime dependency of the `dsh` installation, so no pnpm, registry, or network access is involved. A `cua-mcp` profile that already exists in the home is loaded as it is. Do not add the bundle to a profile that composes `dsh-base`: both compositions declare the same row ids, which is also why the plugin page hides this bundle.
 
 The Python runtime wheel ships the same installation: use its executable as the stdio command, with the home the harness passes as `DSH_HOME`:
 
@@ -40,7 +40,7 @@ command = [*resolve_bundled_launch_args(), "--profile", "cua-mcp"]  # the MCP st
 
 ### Connect a client
 
-`dsh --profile cua-mcp` is the stdio command, and `--help` prints its own help. A client entry names the installation's `dsh` executable by absolute path, passes `--profile cua-mcp`, sets `DSH_HOME` when the server should use a Harness home other than the default, `DSH_CUA_CONSENT` for the consent mode, and `DSH_CUA_WORKSPACE` when programs should work in a directory other than the default workspace; from a source checkout the command is `node` with `<checkout>/apps/cli/lib/bin.js` as its first argument, after `pnpm run build`. For Codex, add to `~/.codex/config.toml`:
+`x --profile cua-mcp` is the stdio command, and `--help` prints its own help. A client entry names the installation's `dsh` executable by absolute path, passes `--profile cua-mcp`, sets `DSH_HOME` when the server should use a Harness home other than the default, `DSH_CUA_CONSENT` for the consent mode, and `DSH_CUA_WORKSPACE` when programs should work in a directory other than the default workspace; from a source checkout the command is `node` with `<checkout>/apps/cli/lib/bin.js` as its first argument, after `pnpm run build`. For Codex, add to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.dsh_cua]

@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/develop/basic/publish.md
 /package-and-install-a-plugin:
-  en: 0958da34d1ea9b49
-  zh: 66a024ba2f2faba2
+  en: bf73ced94359dcfc
+  zh: 46cddbaf655f7370
 /package-and-install-a-plugin/two-concepts-two-manifests:
-  en: 341c334cee646f58
-  zh: 1ac8f40609a71123
+  en: aff46d5362b2a2e5
+  zh: a5eb4d43f16bad91
 /package-and-install-a-plugin/two-concepts-two-manifests/the-bundle-manifest:
-  en: 3013d78e5b04e2d9
-  zh: e6f02c61cf681829
+  en: e45d7f7ba27303a5
+  zh: 268493b8b3a74105
 /package-and-install-a-plugin/two-concepts-two-manifests/the-profile-manifest:
-  en: 00c4218e1af87e9d
-  zh: bd49e41ae376606c
+  en: c1e555698928173f
+  zh: 2e06f399a1da8052
 /package-and-install-a-plugin/install-into-a-profile:
-  en: 78baf6471bd6e82b
-  zh: 0453a7d35fd57399
+  en: 746aaf518d7a7eeb
+  zh: 070da7921f5e2c40
 /package-and-install-a-plugin/the-loading-order:
   en: 41ea3455ac8c7635
   zh: 7fabf467485898a5
@@ -24,8 +24,8 @@
   en: cda660c66cef28a6
   zh: 0dcad683c4521f50
 /package-and-install-a-plugin/installing-from-github-the-build-script-catch:
-  en: 974a37cd652bdfc0
-  zh: db9dd766c8ad7182
+  en: 392be60ed6a23743
+  zh: 7c81f756f58badd1
 /package-and-install-a-plugin/next-steps:
   en: 1914c4c5eeb1d913
   zh: 6f20168ebc196239

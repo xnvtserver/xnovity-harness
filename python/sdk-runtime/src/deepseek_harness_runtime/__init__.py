@@ -197,7 +197,7 @@ def main() -> None:
     """Launch the CLI with explicit DSH_HOME; wait on Windows, replace the process on POSIX."""
     if not os.environ.get("DSH_HOME", "").strip():
         print(
-            "dsh: the Python runtime command requires an explicit DSH_HOME; "
+            "x: the Python runtime command requires an explicit DSH_HOME; "
             "it never uses ~/.dsh implicitly",
             file=sys.stderr,
         )

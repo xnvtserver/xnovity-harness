@@ -18,6 +18,21 @@ function Invoke-DshCommandPath {
             return $expanded
         }
     }
+    function Find-XCommand([string]$SearchPath) {
+        foreach ($part in $SearchPath.Split(';')) {
+            $path = [Environment]::ExpandEnvironmentVariables($part.Trim().Trim('"'))
+            try { $rooted = [IO.Path]::IsPathRooted($path) } catch { continue }
+            if (-not $rooted) { continue }
+            $extensions = if ($env:PATHEXT) { @($env:PATHEXT.Split(';')) } else { @('.com','.exe','.bat','.cmd') }
+            foreach ($extension in (@('.ps1') + $extensions)) {
+                try {
+                    $candidate = Join-Path $path ('x' + $extension)
+                    if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+                } catch { continue }
+            }
+        }
+        return $null
+    }
     $directory = [string]$Request.directory
     if (-not [IO.Path]::IsPathRooted($directory) -or $directory.Contains(';') -or $directory.Contains([char]0)) {
         Fail 'EUNSUPPORTED' 'The command directory cannot be represented in PATH.'
@@ -76,7 +91,12 @@ function Invoke-DshCommandPath {
             }
         }
         if ($Request.operation -eq 'install') {
-            if (-not (Test-Path -LiteralPath (Join-Path $directory 'dsh.cmd') -PathType Leaf)) { Fail 'ENOENT' 'The installed launcher is unavailable.' }
+            if (-not (Test-Path -LiteralPath (Join-Path $directory 'x.cmd') -PathType Leaf)) { Fail 'ENOENT' 'The installed launcher is unavailable.' }
+            $existing = Find-XCommand ($MachinePath + ';' + [string]$raw)
+            $previouslyOwned = $existing -and $old -and (Comparable (Split-Path $existing -Parent)) -eq $old
+            if ($existing -and -not $previouslyOwned -and (Comparable $existing) -ne (Comparable (Join-Path $directory 'x.cmd'))) {
+                Fail 'EEXIST' ('Another executable owns the x command: ' + $existing)
+            }
             $next = (@($directory) + $kept) -join ';'
             $environment = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($EnvironmentKey)
             $owner = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($OwnerKey)
@@ -106,25 +126,9 @@ function Invoke-DshCommandPath {
                 $owner.Dispose()
             }
         }
-        $active = $null
-        foreach ($part in (($MachinePath + ';' + [string]$raw).Split(';'))) {
-            $path = [Environment]::ExpandEnvironmentVariables($part.Trim().Trim('"'))
-            try { $rooted = [IO.Path]::IsPathRooted($path) } catch { continue }
-            if (-not $rooted) { continue }
-            $extensions = if ($env:PATHEXT) { @($env:PATHEXT.Split(';')) } else { @('.com','.exe','.bat','.cmd') }
-            foreach ($extension in (@('.ps1') + $extensions)) {
-                try {
-                    $candidate = Join-Path $path ('dsh' + $extension)
-                    if (Test-Path -LiteralPath $candidate -PathType Leaf) { $active = $candidate; break }
-                } catch {
-                    # Invalid or unavailable PATH candidates do not prevent checking later entries.
-                    continue
-                }
-            }
-            if ($active) { break }
-        }
+        $active = Find-XCommand ($MachinePath + ';' + [string]$raw)
         $onPath = @(([string]$raw).Split(';') | Where-Object { (Comparable $_) -eq $current }).Count -gt 0
-        return [ordered]@{ fingerprint=$fingerprint; directory=$directory; ownedDirectory=$owned; managed=([bool]$owned -and (Comparable ([string]$owned)) -eq $current); activeCommand=$active; available=($onPath -and (Test-Path -LiteralPath (Join-Path $directory 'dsh.cmd') -PathType Leaf)) }
+        return [ordered]@{ fingerprint=$fingerprint; directory=$directory; ownedDirectory=$owned; managed=([bool]$owned -and (Comparable ([string]$owned)) -eq $current); activeCommand=$active; available=($onPath -and (Test-Path -LiteralPath (Join-Path $directory 'x.cmd') -PathType Leaf)) }
     } finally {
         if ($locked) { $mutex.ReleaseMutex() }
         $mutex.Dispose()

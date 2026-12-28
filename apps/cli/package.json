@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh",
-  "description": "dsh CLI: profile launch, plugin management, and configuration inspection",
+  "description": "Xnovity Harness CLI: profile launch, plugin management, and configuration inspection",
   "version": "0.4.0-rc.1",
   "publishConfig": {
     "access": "public"
@@ -12,6 +12,7 @@
   },
   "type": "module",
   "bin": {
+    "x": "lib/bin.js",
     "dsh": "lib/bin.js"
   },
   "files": [

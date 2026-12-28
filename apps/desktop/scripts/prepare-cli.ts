@@ -10,8 +10,10 @@ import { join } from 'node:path'
  */
 export function prepareDesktopCli(destination: string, platform: 'darwin' | 'win32' | 'linux'): void {
   const name = platform === 'win32' ? 'dsh.cmd' : 'dsh'
-  const command = join(destination, 'bin', name)
   mkdirSync(join(destination, 'bin'), { recursive: true })
-  copyFileSync(join(import.meta.dirname, '..', 'cli', name), command)
-  if (platform !== 'win32') chmodSync(command, 0o755)
+  for (const commandName of [platform === 'win32' ? 'x.cmd' : 'x', name]) {
+    const command = join(destination, 'bin', commandName)
+    copyFileSync(join(import.meta.dirname, '..', 'cli', name), command)
+    if (platform !== 'win32') chmodSync(command, 0o755)
+  }
 }

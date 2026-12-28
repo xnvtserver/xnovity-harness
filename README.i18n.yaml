@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
 /xnovity-harness:
-  en: fe34435b08312a40
-  zh: 556dab9d2a944c53
+  en: 51cf46994ddc2064
+  zh: 6e54f33ecc861e7d
 /xnovity-harness/developer-preview:
   en: 0a6dde699af0211c
   zh: 37bf36f6590d6fbe
@@ -15,7 +15,7 @@
   en: 82b1498eef41724a
   zh: 757db536a98e8afb
 /xnovity-harness/run/run-from-source:
-  en: 572c69d541988252
+  en: dc461d84a2a2fe8e
   zh: de815f040975dba7
 /xnovity-harness/community-and-support:
   en: a711b9e6bf20b442

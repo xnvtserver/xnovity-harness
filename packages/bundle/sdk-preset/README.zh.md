@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-当 SDK 客户端需要按 Web 应用的 agent preset 组合 Agent 时，请使用 `dsh --profile sdk-preset`。该 profile 把本 bundle 叠在 `dsh-base` 和 `dsh-sdk-app` 之上：关闭 preset 已声明的宿主配置项，启用 preset registry，并带上 Web bundle 交付的五个声明（`standard`、`chat`、`ptc`、`minimal`、`cordis`）。每个新 Session 挂载 registry 的默认 preset；启动 patch 没有另选时为 `standard`。配置实时重载与 Web 应用一样开启。`sdk` profile 保持不变，仍在宿主上组合它的 Agent。
+当 SDK 客户端需要按 Web 应用的 agent preset 组合 Agent 时，请使用 `x --profile sdk-preset`。该 profile 把本 bundle 叠在 `dsh-base` 和 `dsh-sdk-app` 之上：关闭 preset 已声明的宿主配置项，启用 preset registry，并带上 Web bundle 交付的五个声明（`standard`、`chat`、`ptc`、`minimal`、`cordis`）。每个新 Session 挂载 registry 的默认 preset；启动 patch 没有另选时为 `standard`。配置实时重载与 Web 应用一样开启。`sdk` profile 保持不变，仍在宿主上组合它的 Agent。
 
 ## 目录
 
@@ -29,7 +29,7 @@ kind: "package-bundle"
 
 ```sh
 export DSH_HOME=/absolute/path/to/example-dsh-home
-dsh --profile sdk-preset
+x --profile sdk-preset
 ```
 
 启动 patch 重写 registry 配置项的 `config`，即可选择本进程新建 Session 挂载的 preset：
@@ -51,7 +51,7 @@ dsh --profile sdk-preset
 | 宿主服务 | 模型适配器、MCP client、沙箱策略、持久化、`llm-retry`、`action-cards`、`subagent-model-selection-settings`、registry 配置项 | 按 id，与 `sdk` profile 相同 |
 | Agent 配置项 | preset 的子配置项，例如 `persona`、`tool-web`、`tool-subagent`、`compaction-basic` | 重写声明配置项 `preset-<id>` 的 `config` |
 
-patch 会整体替换所指配置项的 `config`，因此针对 `preset-standard` 的 patch 要写全 `id`、`order` 和完整的 `plugins` 列表。用 `dsh --profile sdk-preset --dump-default-config` 读出随发行版交付的列表，修改子配置项后整段写回。与子配置项同 id 的宿主配置项（例如 `tool-web`）在本 profile 中保持关闭，对它打 patch 不会影响 Agent。`system-prompt.personaSuffix` 同样到不了 Agent，因为 preset 的 `persona` 子配置项会取代宿主 persona；请改为设置该子配置项的 `suffix`。
+patch 会整体替换所指配置项的 `config`，因此针对 `preset-standard` 的 patch 要写全 `id`、`order` 和完整的 `plugins` 列表。用 `x --profile sdk-preset --dump-default-config` 读出随发行版交付的列表，修改子配置项后整段写回。与子配置项同 id 的宿主配置项（例如 `tool-web`）在本 profile 中保持关闭，对它打 patch 不会影响 Agent。`system-prompt.personaSuffix` 同样到不了 Agent，因为 preset 的 `persona` 子配置项会取代宿主 persona；请改为设置该子配置项的 `suffix`。
 
 宿主配置项注册的工具对每个 preset 的 Agent 都可见；启动 patch 插入的 MCP client 就是这样的配置项。宿主配置项 `subagent-model-selection-settings` 保存 preset 的 `subagent` 工具可以选择的子 Agent 模型路由。它与 Web 应用一样挂载，默认不授权任何路由、不指定默认路由，可用启动 patch 配置。
 

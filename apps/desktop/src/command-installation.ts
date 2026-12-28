@@ -15,6 +15,8 @@ import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 export type FileCommandInstallation = {
   readonly destination: string
   readonly launcher: string
+  /** Refuse a command entry not owned by this installation. */
+  readonly refuseUnowned?: boolean
 } & ({ readonly linkHelper: string } | { readonly script: string })
 
 type Entry = { readonly kind: 'symlink'; readonly fingerprint: string; readonly target: string }
@@ -55,7 +57,8 @@ function digest(value: unknown): string {
 }
 
 function receiptPath(options: FileCommandInstallation): string {
-  return join(dirname(options.destination), '.dsh-desktop-command.json')
+  return join(dirname(options.destination), basename(options.destination) === 'x'
+    ? '.xnovity-harness-command.json' : '.dsh-desktop-command.json')
 }
 
 async function readEntry(path: string): Promise<Entry> {
@@ -214,6 +217,9 @@ export async function installFileCommand(options: FileCommandInstallation, expec
     const { state, entry, receipt } = await readSnapshot(options)
     if (state.fingerprint !== expected) throw new CommandInstallationError('ESTALE', 'The command changed after confirmation.')
     await checkImageLocation(options, entry)
+    if (options.refuseUnowned && entry.kind !== 'missing' && !state.managed) {
+      throw new CommandInstallationError('EEXIST', 'Another executable occupies the command path.')
+    }
     if (!await available(options.launcher)) throw new CommandInstallationError('ENOENT', 'The installed launcher is unavailable.')
     const moved = await withdraw(options, options.destination, entry)
     const pending = join(dirname(options.destination), '.dsh-command-new-' + randomUUID())

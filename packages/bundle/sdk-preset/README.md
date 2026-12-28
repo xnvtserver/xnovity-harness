@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Use `dsh --profile sdk-preset` when an SDK client needs Agents composed like the Web app's agent presets. The profile layers this bundle over `dsh-base` and `dsh-sdk-app`: it switches off the Host rows that the presets declare and enables the preset registry with the five declarations the Web bundle ships (`standard`, `chat`, `ptc`, `minimal`, `cordis`). Each new Session mounts the registry default, `standard` unless a launch patch selects another. Live configuration reload runs as in the Web app. The `sdk` profile is unchanged and keeps composing its Agent on the Host.
+Use `x --profile sdk-preset` when an SDK client needs Agents composed like the Web app's agent presets. The profile layers this bundle over `dsh-base` and `dsh-sdk-app`: it switches off the Host rows that the presets declare and enables the preset registry with the five declarations the Web bundle ships (`standard`, `chat`, `ptc`, `minimal`, `cordis`). Each new Session mounts the registry default, `standard` unless a launch patch selects another. Live configuration reload runs as in the Web app. The `sdk` profile is unchanged and keeps composing its Agent on the Host.
 
 ## Table of Contents
 
@@ -29,7 +29,7 @@ Launch the profile directly, or select it from an SDK client: `profile="sdk-pres
 
 ```sh
 export DSH_HOME=/absolute/path/to/example-dsh-home
-dsh --profile sdk-preset
+x --profile sdk-preset
 ```
 
 A launch patch selects the preset new Sessions of the process mount by restating the registry row's `config`:
@@ -51,7 +51,7 @@ Rows fall into two groups for patches:
 | Host services | model adapters, MCP clients, sandbox policy, persistence, `llm-retry`, `action-cards`, `subagent-model-selection-settings`, the registry row | By id, as in the `sdk` profile |
 | Agent rows | the child rows of a preset, such as `persona`, `tool-web`, `tool-subagent`, `compaction-basic` | By restating the `config` of the declaration row `preset-<id>` |
 
-A patch replaces the whole `config` of the row it names, so a patch on `preset-standard` restates `id`, `order` and the complete `plugins` list. Read the shipped list with `dsh --profile sdk-preset --dump-default-config`, edit the child rows, and write the result back. A patch on the Host row that shares a child's id, such as `tool-web`, changes a row this profile keeps switched off. `system-prompt.personaSuffix` does not reach an Agent either, because a preset's `persona` row replaces the Host persona; set `suffix` on that child row instead.
+A patch replaces the whole `config` of the row it names, so a patch on `preset-standard` restates `id`, `order` and the complete `plugins` list. Read the shipped list with `x --profile sdk-preset --dump-default-config`, edit the child rows, and write the result back. A patch on the Host row that shares a child's id, such as `tool-web`, changes a row this profile keeps switched off. `system-prompt.personaSuffix` does not reach an Agent either, because a preset's `persona` row replaces the Host persona; set `suffix` on that child row instead.
 
 Tools a Host row registers reach the Agents of every preset; an MCP client inserted by a launch patch is such a row. The Host row `subagent-model-selection-settings` holds the child model routes that the presets' `subagent` tool may select. It mounts as in the Web app, with no route authorized and no default route, and a launch patch configures it.
 

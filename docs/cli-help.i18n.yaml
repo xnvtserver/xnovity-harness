@@ -5,36 +5,36 @@
 /:
   en: d11ca88bdc409249
   zh: d11ca88bdc409249
-/dsh-cli-help:
-  en: b7174eab3476579d
-  zh: 5ddab967320e3cff
-/dsh-cli-help/contents:
-  en: 31bb2df46519e8c4
-  zh: 81922979d1d60a86
-/dsh-cli-help/dsh:
-  en: e0695abcf7d8b521
-  zh: 712c23b3c8a115ca
-/dsh-cli-help/dsh-plugin:
-  en: adad99c125d0ac51
-  zh: f11024971184f737
-/dsh-cli-help/dsh-acp:
-  en: 2268bd3e0a355896
-  zh: 6e6915012df5d734
-/dsh-cli-help/dsh-cua-mcp:
-  en: de9600e0fee62ad8
-  zh: 968425d97c41d6ae
-/dsh-cli-help/dsh-headless:
-  en: 878a1dd78017964d
-  zh: bb43d91b4beb9bda
-/dsh-cli-help/dsh-sdk:
-  en: 701f239c5157dedb
-  zh: ee11be2932b05ce4
-/dsh-cli-help/dsh-sdk-minimal:
-  en: ee007f3fc95d1813
-  zh: 4e42ef72c9df4c44
-/dsh-cli-help/dsh-sdk-preset:
-  en: 7a450daf089fb347
-  zh: 2006ee799307e13d
-/dsh-cli-help/dsh-web:
-  en: 5d073104e8954cc8
-  zh: 91cd28f7c6ac96ac
+/x-cli-help:
+  en: 16ca9fcefcb72f0c
+  zh: 6681189920342b47
+/x-cli-help/contents:
+  en: a0e91bc8e13cfcef
+  zh: 3f4131458315a7ae
+/x-cli-help/x:
+  en: 2ac5671cf2bbb494
+  zh: 7f2a276fef8b2233
+/x-cli-help/x-plugin:
+  en: a41c92286bbe1f4e
+  zh: bea33863036f5bf7
+/x-cli-help/x-acp:
+  en: 15a2d6c265378f04
+  zh: a5dcf5855af2a282
+/x-cli-help/x-cua-mcp:
+  en: f8f6e3b2b7c5d26d
+  zh: cc8c2fe5be895a84
+/x-cli-help/x-headless:
+  en: e11bfcb28771fdac
+  zh: 127be6733cbb595d
+/x-cli-help/x-sdk:
+  en: 34e479e65deba67a
+  zh: 406ab0b226f53d6d
+/x-cli-help/x-sdk-minimal:
+  en: be24fdc40f6a1382
+  zh: 63b3ad32923fe6f4
+/x-cli-help/x-sdk-preset:
+  en: 42431b644d0db93f
+  zh: 1fc49c0f914fd876
+/x-cli-help/x-web:
+  en: 9503851a2b516728
+  zh: 58ec912fb88c0869

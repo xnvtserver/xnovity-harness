@@ -21,7 +21,12 @@ describe('dsh SOURCE launcher (node --import tsx/esm)', () => {
     const rootPackage = JSON.parse(await readFile(new URL('../../../package.json', import.meta.url), 'utf8')) as {
       readonly scripts?: Record<string, string>
     }
-    expect(rootPackage.scripts?.dsh).toBe('node --heapsnapshot-near-heap-limit=1 --report-on-fatalerror --import tsx/esm apps/cli/src/bin.ts')
+    expect(rootPackage.scripts?.x).toBe('node --heapsnapshot-near-heap-limit=1 --report-on-fatalerror --import tsx/esm apps/cli/src/bin.ts')
+    expect(rootPackage.scripts?.dsh).toBe(rootPackage.scripts?.x)
+    const cliPackage = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')) as {
+      readonly bin?: Record<string, string>
+    }
+    expect(cliPackage.bin).toMatchObject({ x: 'lib/bin.js', dsh: 'lib/bin.js' })
   })
 
   it('boots the source entry and requires a profile', async () => {
