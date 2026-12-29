@@ -1,0 +1,5 @@
+- insert:
+    - id: natural-prolog-wasm
+      name: '@deepseek-ai/dsh-tool-prolog-wasm'
+      config:
+        modulePath: !!js process.env.PROLOG_WASM_MODULE

@@ -785,6 +785,7 @@
       "@deepseek-ai/dsh-tool-registry-ptc": ["./packages/core/tool-registry-ptc/src"],
       "@deepseek-ai/dsh-tool-schedule": ["./packages/schedule/tool-schedule/src"],
       "@deepseek-ai/dsh-tool-session-control": ["./packages/session/tool-session-control/src"],
+      "@deepseek-ai/dsh-tool-prolog-wasm": ["./packages/experimental/tool-prolog-wasm/src"],
       "@deepseek-ai/dsh-tool-session-list": ["./packages/session-query/tool-session-list/src"],
       "@deepseek-ai/dsh-tool-session-query": ["./packages/experimental/tool-session-query/src"],
       "@deepseek-ai/dsh-tool-skill": ["./packages/skill/tool-skill/src"],
