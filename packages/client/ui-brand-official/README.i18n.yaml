@@ -12,8 +12,8 @@
   en: feb854e01fa35cca
   zh: 03d4412c46e62481
 /deepseek-ai-dsh-client-ui-brand-official/table-of-contents:
-  en: f130e33d124e774a
-  zh: c3faee48bc8bebc8
+  en: 5e359db80a148a08
+  zh: 12061cbb88806d5a
 /deepseek-ai-dsh-client-ui-brand-official/use-this-package:
   en: 11e32e37f06d208f
   zh: 22d4be5d15a43f27
@@ -21,8 +21,17 @@
   en: d650dc6ca6f107b3
   zh: 578ecd4c07216fe4
 /deepseek-ai-dsh-client-ui-brand-official/replacing-the-brand:
-  en: 752c46e6e6873a3c
-  zh: 7eed43888db34e04
-/deepseek-ai-dsh-client-ui-brand-official/replacing-the-brand/dev-note:
-  en: 381cb300fbc81f48
-  zh: a436b24d4f864219
+  en: 5932ab7491a4081e
+  zh: a32678f7afddf52e
+/deepseek-ai-dsh-client-ui-brand-official/model-experience:
+  en: f2501782fe75982e
+  zh: 0ec02cbf11d70adc
+/deepseek-ai-dsh-client-ui-brand-official/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: f57cc48a1b5cbfa9
+/deepseek-ai-dsh-client-ui-brand-official/known-limitations-and-deferred-work:
+  en: d51226e69369d569
+  zh: f57562ae2cbf9de5
+/deepseek-ai-dsh-client-ui-brand-official/known-limitations-and-deferred-work/dev-note:
+  en: a9c8f26885ceda14
+  zh: 7041f9d5db79dc09

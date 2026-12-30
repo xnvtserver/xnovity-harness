@@ -16,6 +16,8 @@ kind: "package-reference"
 - [使用本包](#use-this-package)
 - [实现](#implementation)
 - [替换品牌](#replacing-the-brand)
+- [模型体验](#model-experience)
+- [已知限制与延期工作](#known-limitations-and-deferred-work)
 - [开发备注](#dev-note)
 
 <a id="use-this-package"></a>
@@ -35,7 +37,24 @@ kind: "package-reference"
 
 部署可以省略本插件，为侧栏插槽和 `conversation.hero.brand.mark` 注册自己的组件。组合其他品牌时，仍应保留 Cordis 插槽的注册与清理行为。
 
+<a id="model-experience"></a>
+## 模型体验
+
+本包只提供浏览器侧呈现，不注册面向模型的内容。
+
+#### KV Cache 影响
+
+无；本包既不组装也不发送提供方请求。
+
+## 已知限制与延期工作
+
+<a id="known-limitations-and-deferred-work"></a>
+
+这些限制说明部署如何替换本包提供的品牌。
+
+- **没有品牌配置**——需要其他身份的部署必须为侧栏插槽注册自己的组件。
+
 <a id="dev-note"></a>
 ### 开发备注
 
-上游的鲸鱼动画仍保留在源码树中，以兼容直接使用其模块的调用方，但 Xnovity 组合不会将其注册为首页视觉层组件。
+旧版鲸鱼图形模块仍保留在 `src/client/home-whale/`，但本插件不会注册这些模块。

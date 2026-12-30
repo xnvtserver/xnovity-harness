@@ -16,6 +16,8 @@ This package supplies the Xnovity Harness mark and name for the sidebar in an `o
 - [Use this package](#use-this-package)
 - [Implementation](#implementation)
 - [Replacing the brand](#replacing-the-brand)
+- [Model Experience](#model-experience)
+- [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
 - [Dev Note](#dev-note)
 
 <a id="use-this-package"></a>
@@ -35,7 +37,24 @@ The browser title comes from `DSH_CLIENT_TITLE` at build time. The home hero use
 
 A deployment may omit this plugin and register its own components for the sidebar slots and `conversation.hero.brand.mark`. Keep the Cordis slot registrations and disposal behavior when composing another brand.
 
+<a id="model-experience"></a>
+## Model Experience
+
+None, as browser-side presentation occupants; registers nothing model-facing.
+
+#### KV Cache effect
+
+None; this package neither assembles nor sends a provider request.
+
+## Known Limitations and Deferred Work
+
+<a id="known-limitations-and-deferred-work"></a>
+
+These limits define how deployments can replace the supplied brand.
+
+- **No brand configuration** — deployments that need another identity must register their own components in the sidebar slots.
+
 <a id="dev-note"></a>
 ### Dev Note
 
-The previous upstream whale animation remains in the source tree for compatibility with consumers of its modules, but the Xnovity composition does not register it as a hero frame occupant.
+The legacy whale artwork modules remain in `src/client/home-whale/`, but this plugin does not register them.
