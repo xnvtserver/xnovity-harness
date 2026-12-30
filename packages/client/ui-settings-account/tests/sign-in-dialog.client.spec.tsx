@@ -205,6 +205,11 @@ it.each(['network', 'protocol', 'storage'] as const)('keeps generic copy for %s 
   expect(screen.queryByText(en.noResponse)).toBeNull()
 })
 
+it.each([en, zh])('shows access guidance for HTTP 403 sign-in failures', (copy) => {
+  mount({ id, phase: 'failed', errorCode: 'access-denied' }, copy)
+  expect(screen.getByText(copy.accessDenied)).toBeTruthy()
+})
+
 it('does not reuse network advice for a subsequent start failure', async () => {
   const props = mount({ id, phase: 'failed', errorCode: 'no-response' })
   props.start.mockRejectedValueOnce(new Error('RPC failed'))

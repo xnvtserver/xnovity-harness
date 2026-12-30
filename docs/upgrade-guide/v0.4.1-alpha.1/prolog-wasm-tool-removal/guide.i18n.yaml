@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.4.1-alpha.1/prolog-wasm-tool-removal/guide.md
+/:
+  en: f16a7e0a395c5b41
+  zh: f88f588fceac96b7
+/remove-the-natural-prolog-webassembly-tool:
+  en: 58d50c20f1892bee
+  zh: c038fbf24f1c2612
+/remove-the-natural-prolog-webassembly-tool/change:
+  en: 1632bcd32c9d7b64
+  zh: 3ee0df643bbb1bcb
+/remove-the-natural-prolog-webassembly-tool/migration:
+  en: fd6d7b282a68b452
+  zh: 028763e1e87b921c

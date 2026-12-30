@@ -190,8 +190,8 @@ export interface AnswerOptions {
  * @param options - how the response is parsed and what its diagnostics name.
  * @returns the business code and data of the answer.
  * @throws {AccountUnauthorizedError} for HTTP 401 or code 40003 answering an authenticated request.
- * @throws {PlatformAuthError} `network` for another unsuccessful status, `protocol` for a body that cannot be
- *   read, exceeds the limit, is no JSON, or is no envelope.
+ * @throws {PlatformAuthError} `access-denied` for HTTP 403, `network` for another unsuccessful status,
+ *   `protocol` for a body that cannot be read, exceeds the limit, is no JSON, or is no envelope.
  */
 export async function parseAnswer(response: Response, options: AnswerOptions): Promise<ApiAnswer> {
   const { path, authenticated, business, quiet } = options
@@ -201,9 +201,10 @@ export async function parseAnswer(response: Response, options: AnswerOptions): P
     throw new AccountUnauthorizedError()
   }
   if (!response.ok || response.body === null) {
-    if (!quiet()) console.error('[deepseek-account] request failed', { path, status: response.status, errorCode: 'network' })
+    const code = response.status === 403 ? 'access-denied' : 'network'
+    if (!quiet()) console.error('[deepseek-account] request failed', { path, status: response.status, errorCode: code })
     await response.body?.cancel()
-    throw new PlatformAuthError('network')
+    throw new PlatformAuthError(code)
   }
   const reader = response.body.getReader()
   const chunks: Uint8Array[] = []

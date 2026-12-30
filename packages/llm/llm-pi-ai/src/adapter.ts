@@ -44,6 +44,7 @@ import type {
 import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { idleWatchdog, timeoutOf } from '@deepseek-ai/dsh-timeout'
+import { catalogProvider } from './catalog.ts'
 import type { ResolvedPiAiProviderProfile } from './config.ts'
 import { requestImageTarget, toPiContext } from './context.ts'
 import { resolveImageRequestBudget } from './image-policy.ts'
@@ -257,6 +258,13 @@ function requestHeaders(
       'REQUEST_HEADERS', { cause: error },
     )
   }
+}
+
+/** pi-ai requires a non-empty API key for OpenAI clients even when the endpoint is unauthenticated. */
+function unauthenticatedFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined))
+  headers.delete('authorization')
+  return globalThis.fetch(input, { ...init, headers })
 }
 
 /**
@@ -484,14 +492,22 @@ export class PiAiAdapter extends LlmAdapter {
       // The last response decides: pi-ai reports each one, and a call it
       // resends ends on the response to the request it sent last.
       let lastResponse: ProviderResponse | undefined
+      const headers = requestHeaders(profile.headers, options, model.baseUrl, this.config.prepareHeaders)
+      const keylessOpenAiRoute = apiKey === undefined
+        && profile.apiKeyEnv === undefined
+        && catalogProvider(options.provider) === undefined
+        && (model.api === 'openai-completions' || model.api === 'openai-responses')
+        && (headers['authorization']?.trim() ?? '') === ''
+      const requestOptions = profileOptions(profile, reasoning, keylessOpenAiRoute ? 'unused' : apiKey)
       const events = snapshot.models.streamSimple(model, context, {
-        ...profileOptions(profile, reasoning, apiKey),
+        ...requestOptions,
+        ...keylessOpenAiRoute ? { fetch: unauthenticatedFetch } : {},
         onResponse: (response) => { lastResponse = response },
         ...options.temperature === undefined ? {} : { temperature: options.temperature },
         ...options.maxTokens === undefined ? {} : { maxTokens: options.maxTokens },
         ...options.sessionId === undefined ? {} : { sessionId: String(options.sessionId) },
         signal: watchdog.signal,
-        headers: requestHeaders(profile.headers, options, model.baseUrl, this.config.prepareHeaders),
+        headers,
       })
       const chunks = toStreamChunks(events, model.contextWindow, options.signal, model.id, digest, () => lastResponse)
       const iterator = chunks[Symbol.asyncIterator]()

@@ -56,6 +56,22 @@ it('reports transport failure without exposing the thrown error', async () => {
   }
 })
 
+it('classifies HTTP 403 as access denied without exposing the response body', async () => {
+  const output = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+  const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('private-error', { status: 403 }))
+  try {
+    await expect(requestPlatform('https://platform.deepseek.com', 'auth_init', {},
+      new AbortController().signal, {})).rejects.toThrow('account: access-denied')
+    expect(output).toHaveBeenCalledWith('[deepseek-account] request failed', {
+      path: '/auth-api/v0/dsh/auth_init', status: 403, errorCode: 'access-denied',
+    })
+    expect(JSON.stringify(output.mock.calls)).not.toContain('private-error')
+  } finally {
+    fetcher.mockRestore()
+    output.mockRestore()
+  }
+})
+
 
 it('identifies invalid envelope fields without logging response values', async () => {
   const output = vi.spyOn(console, 'error').mockImplementation(() => undefined)

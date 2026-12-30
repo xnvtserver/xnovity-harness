@@ -13,7 +13,7 @@ getPlatformSession 仅在已存授权的 issuer 与 platformOrigin 一致时导�
 
 `desktopPlatform` 默认为 `null`，此时携带 `x-client-platform: web`；Desktop profile 提供 `darwin`、`win32` 或 `linux`，分别对应 `desktop-mac`、`desktop-win` 或 `desktop-linux`。五个请求头均由 provider 拥有，部署配置无法覆盖；`x-client-bundle-id` 有意保持为空，`x-client-locale` 将调用方语言归约为 `zh_CN` 或 `en_US`。PlatformSession 只携带部署请求头，内嵌客户端为自行打开的 Platform 文档和 API 请求组装同样的五个请求头，且仅在配置来源发送。
 
-资料和余额接口返回 HTTP 401 或顶层响应码 `40003`（鉴权失效）时清除被拒绝的本地凭据，并发送实时 `deepseek-account/session-expired` 通知。并发响应共用一次清除操作；已失效凭据代次的响应不能清除替换后的凭据。其他 HTTP 错误保留凭据。[`ctx.deepseekAuth`](../deepseek-auth/README.zh.md) 挂载后，本服务把账号登录注册为它的 `account` 来源；没有该服务时本服务照常工作。对一个允许的目标，来源把凭据以请求头、`reject()` 和 `revoked` 信号的形式释放；`reject()` 在凭据被拒绝后、且存储的授权仍匹配该 token 时清除它并隔离存储失败；清除在 `reject()` 被调用时挂载的账号服务上执行，因此请求与目的地应答之间发生的重载仍会清除授权。消费方在 `revoked` 中止时结束携带该 token 的请求。
+资料和余额接口返回 HTTP 401 或顶层响应码 `40003`（鉴权失效）时清除被拒绝的本地凭据，并发送实时 `deepseek-account/session-expired` 通知。HTTP 403 会报告访问被拒绝，但不会清除凭据；其他 HTTP 错误同样保留凭据。并发未授权响应共用一次清除操作；已失效凭据代次的响应不能清除替换后的凭据。[`ctx.deepseekAuth`](../deepseek-auth/README.zh.md) 挂载后，本服务把账号登录注册为它的 `account` 来源；没有该服务时本服务照常工作。对一个允许的目标，来源把凭据以请求头、`reject()` 和 `revoked` 信号的形式释放；`reject()` 在凭据被拒绝后、且存储的授权仍匹配该 token 时清除它并隔离存储失败；清除在 `reject()` 被调用时挂载的账号服务上执行，因此请求与目的地应答之间发生的重载仍会清除授权。消费方在 `revoked` 中止时结束携带该 token 的请求。
 
 对于模型 API 的目标，来源返回可直接发送的 `headers`（含 `x-dsh-auth-token`、`x-client-platform` 和 `x-client-version`），以及仅含 `x-dsh-auth-token` 的 `credentialHeaders`。平台值由 `desktopPlatform` 决定。账号 token 请求不依赖 UI，因此使用 Host 上安装的 `@deepseek-ai/dsh-deepseek-account` 包版本；Platform HTTP 请求则使用 UI 提供的 `client.version`。使用 API 密钥的请求不使用此凭据。
 
@@ -23,7 +23,7 @@ getPlatformSession 仅在已存授权的 issuer 与 platformOrigin 一致时导�
 
 通过系统浏览器登录，并将账号凭证保存在现有本地凭证存储中。本地取消会阻止迟到的回调和兑换响应使用户登录。
 
-当 fetch 在返回 Response 前拒绝（包括单次请求超时）时，Platform 请求报告 `no-response`。HTTP 错误和响应体失败不使用此代码；授权尝试到期仍使用 `expired`。
+当 fetch 在返回 Response 前拒绝（包括单次请求超时）时，Platform 请求报告 `no-response`。HTTP 403 分类为 `access-denied`；其他 HTTP 错误和响应体失败不使用 `no-response`。授权尝试到期仍使用 `expired`。
 
 设备身份读取会校验已有登录设备记录，仅提供设备 ID、当前账户 ID 和与登录共用的操作系统版本字符串。
 

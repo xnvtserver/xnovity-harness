@@ -15,11 +15,11 @@ export interface AccountClientMetadata {
 export type SignInAttemptId = Branded<'SignInAttemptId'>
 /**
  * Safe failure codes rendered through the caller's locale dictionary.
- * `no-response`: fetch returned no Response; `network`: HTTP or account-detail retrieval failure.
+ * `no-response`: fetch returned no Response; `access-denied`: HTTP 403; `network`: other HTTP or account-detail failure.
  * `protocol`: invalid response or authorization data; `expired`: authorization expired;
  * `storage`: local credential access or commit failed.
  */
-export type SignInErrorCode = 'no-response' | 'network' | 'protocol' | 'expired' | 'storage'
+export type SignInErrorCode = 'no-response' | 'access-denied' | 'network' | 'protocol' | 'expired' | 'storage'
 /** Latest login attempt, including terminal outcomes until the next attempt. */
 export interface SignInAttemptView {
   readonly id: SignInAttemptId
