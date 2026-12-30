@@ -33,6 +33,7 @@ The adapter accepts the LLM service's [request-only user inputs](../llm/README.m
 
 Choose this adapter when the same composition serves several providers, when a route needs pi-ai's catalog defaults with a few fields corrected, or when a hand-declared gateway must be reached through its own endpoint and protocol. Choose `dsh-llm-deepseek` for the direct DeepSeek route when the deployment needs no other provider. Both adapters can be mounted together because their route names do not collide; registering a route another adapter already owns fails plugin loading.
 
+<a id="configure-provider-routes"></a>
 ### Configure provider routes
 
 Each profile may set a `retryPolicy`; omission uses normal mode with five retries. `apiKeyEnv` is a credential reference resolved per request through the harness credential seam, so no secret enters the configuration file; a reference that resolves to nothing fails the request with `MISSING_CREDENTIAL`. Omitting it leaves the route configured-but-keyless, which for an installed catalog route defers to pi-ai's provider-native ambient discovery.
@@ -103,6 +104,14 @@ The catalog also supplies the per-image base64 byte limit. `requestImageMaxBytes
 pi exposes no separate soft-byte target: the shared encoder's `imageTargetBytes` equals its effective `maxImageBytes`. After the quality ladder, images that still exceed the limit are resized and re-encoded until they fit; an impossible limit fails explicitly. Stored attachments stay unchanged. Image descriptors and screenshot coordinates use the final encoded dimensions. Increase `requestImageBudgetCount` for smaller per-image allocations, or decrease it for larger ones; the aggregate cap still applies to actual payloads.
 
 The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-llm-pi-ai) is the exhaustive source for every accepted field and its JSDoc.
+
+#### Ollama
+
+The built-in `ollama` route uses `openai-completions` at `http://127.0.0.1:11434/v1` by default. Its model discovery sends `GET /api/tags` to the configured server and adopts the returned tag ids only after the user applies them. Ollama is an external project; this integration implements its tags listing and OpenAI-compatible chat request paths without implying affiliation or endorsement.
+
+An Ollama profile is enabled by default when added. Selecting that route sends model-visible request content to its configured `baseURL`; the endpoint operator receives that content, and this package does not operate the server. Requests carry the harness app-attribution `User-Agent`; a configured API key is sent as bearer authentication, and no API key is sent by default. The Models page sends the tags-list request when the user fetches models. Set `enabled: false` or turn off **Enable Ollama** to remove the route from registration and model selection while retaining its profile and credential. Existing sessions are not redirected; their next Ollama request fails with `NO_ADAPTER` until the route is enabled or another model is selected.
+
+Ollama's `/api/tags` response does not report model capacities. Undescribed models use a Harness `contextWindow` fallback of 8192 and a `maxTokens` fallback and default request cap of 1024. These values affect Harness-side input fitting and output limits; `contextWindow` does not set Ollama's runtime context, and this integration does not establish a server-memory reduction. A missing or malformed tags response fails discovery; when discovery returns no models, add model ids manually or install a model on the server.
 
 <a id="add-a-route-from-another-composition-layer"></a>
 ### Add a route from another composition layer

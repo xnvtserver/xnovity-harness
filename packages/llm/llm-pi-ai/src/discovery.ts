@@ -11,6 +11,11 @@ import { INVALID_CREDENTIAL_CODE, LlmError } from '@deepseek-ai/dsh-llm'
 import type { LlmDiscoveredModel, LlmModelDiscoveryOperation } from '@deepseek-ai/dsh-llm'
 import { attributionHeaders } from '@deepseek-ai/dsh-llm'
 import { catalogModels } from './catalog.ts'
+import {
+  OLLAMA_DEFAULT_CONTEXT_WINDOW,
+  OLLAMA_DEFAULT_MAX_TOKENS,
+  OLLAMA_PROVIDER_ID,
+} from './ollama.ts'
 
 /**
  * Only list models for protocols with known authentication and reply formats. A route can support
@@ -72,6 +77,12 @@ interface ListingEntry {
   top_provider?: ListingTopProvider | null
 }
 
+/** One entry from Ollama's native `GET /api/tags` response. */
+interface OllamaListingEntry {
+  name?: unknown
+  model?: unknown
+}
+
 /** A positive integer field of a listing entry, or `undefined` when absent or unusable. */
 function capacity(...candidates: readonly unknown[]): number | undefined {
   for (const candidate of candidates) {
@@ -98,6 +109,26 @@ function listingUrl(baseURL: string, api: string): string {
   if (api !== 'anthropic-messages') return `${base}/models`
   const root = base.endsWith('/v1') ? base.slice(0, -3) : base
   return `${root}/v1/models?limit=${String(ANTHROPIC_MODEL_LIMIT)}`
+}
+
+/**
+ * Query the native tags API while keeping any deployment path before `/v1`.
+ * @param baseURL - the inference endpoint configured for this Ollama route.
+ * @returns the native tags endpoint.
+ */
+function ollamaListingUrl(baseURL: string): string {
+  let endpoint: URL
+  try {
+    endpoint = new URL(baseURL)
+  } catch (error: unknown) {
+    throw new LlmError('Ollama baseURL must be a valid HTTP or HTTPS URL', 'DISCOVERY_FAILED', { cause: error })
+  }
+  if (endpoint.protocol !== 'http:' && endpoint.protocol !== 'https:') {
+    throw new LlmError('Ollama baseURL must use HTTP or HTTPS', 'DISCOVERY_FAILED')
+  }
+  endpoint.pathname = `${endpoint.pathname.replace(/\/v1\/?$/, '').replace(/\/+$/, '')}/api/tags`
+  endpoint.hash = ''
+  return endpoint.toString()
 }
 
 /**
@@ -193,6 +224,37 @@ function readListing(body: unknown): LlmDiscoveredModel[] {
       name,
       ...contextWindow === undefined ? {} : { contextWindow },
       ...maxTokens === undefined ? {} : { maxTokens },
+    })
+  }
+  return models
+}
+
+/**
+ * Read installed Ollama tags without rewriting their ids. The tags endpoint
+ * does not report context limits, so its candidates use the integration's
+ * conservative editable defaults.
+ * @param body - parsed response from Ollama's tags endpoint.
+ * @returns valid model tags in server order.
+ */
+function readOllamaListing(body: unknown): LlmDiscoveredModel[] {
+  const listed = (body as { models?: unknown } | null)?.models
+  if (!Array.isArray(listed)) {
+    throw new LlmError(
+      'Ollama model discovery expected a "models" array from /api/tags; check the server endpoint',
+      'DISCOVERY_FAILED',
+    )
+  }
+  const models: LlmDiscoveredModel[] = []
+  for (const raw of listed as readonly unknown[]) {
+    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) continue
+    const entry = raw as OllamaListingEntry
+    const id = label(entry.name, entry.model)
+    if (id === undefined) continue
+    models.push({
+      id,
+      name: id,
+      contextWindow: OLLAMA_DEFAULT_CONTEXT_WINDOW,
+      maxTokens: OLLAMA_DEFAULT_MAX_TOKENS,
     })
   }
   return models
@@ -316,7 +378,9 @@ export async function discoverModels(
       'DISCOVERY_UNSUPPORTED',
     )
   }
-  const url = listingUrl(request.baseURL, api)
+  const url = request.provider === OLLAMA_PROVIDER_ID
+    ? ollamaListingUrl(request.baseURL)
+    : listingUrl(request.baseURL, api)
   // A key typed into the form wins: it may replace the stored key that is
   // failing. The stored profile is asked past the catalog and protocol checks,
   // and its credential resolver remains lazy so a typed key cannot fail over a
@@ -373,5 +437,6 @@ export async function discoverModels(
   } catch (error: unknown) {
     throw new LlmError(`${url} did not answer with JSON`, 'DISCOVERY_FAILED', { cause: error })
   }
+  if (request.provider === OLLAMA_PROVIDER_ID) return readOllamaListing(body)
   return api === 'google-generative-ai' ? readGeminiListing(body) : readListing(body)
 }

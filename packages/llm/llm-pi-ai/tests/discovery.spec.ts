@@ -115,6 +115,83 @@ describe('catalog-route model discovery', () => {
 })
 
 describe('draft-provider model discovery', () => {
+  it('discovers exact Ollama tags from the native endpoint without adding authentication', async () => {
+    const server = await listingServer({
+      body: JSON.stringify({
+        models: [
+          { name: 'test-model:Q4_K_M', model: 'test-model' },
+          { model: 'fallback-model:tag' },
+          null,
+          { name: '' },
+        ],
+      }),
+    })
+    const ctx = await harness()
+
+    const models = await ctx.llm.discoverModels('llm-pi-ai', {
+      provider: 'ollama',
+      baseURL: `${server.url}/ollama/v1/`,
+    })
+
+    expect(models).toEqual([
+      { id: 'test-model:Q4_K_M', name: 'test-model:Q4_K_M', contextWindow: 8192, maxTokens: 1024 },
+      { id: 'fallback-model:tag', name: 'fallback-model:tag', contextWindow: 8192, maxTokens: 1024 },
+    ])
+    expect(server.paths).toEqual(['/ollama/api/tags'])
+    expect(server.headers[0]?.authorization).toBeUndefined()
+  })
+
+  it('uses only an explicitly supplied credential for remote Ollama discovery', async () => {
+    const server = await listingServer({ body: JSON.stringify({ models: [{ name: 'test-model:latest' }] }) })
+    const ctx = await harness()
+
+    await ctx.llm.discoverModels('llm-pi-ai', {
+      provider: 'ollama',
+      baseURL: server.url,
+      apiKey: 'explicit-remote-key',
+    })
+
+    expect(server.paths).toEqual(['/api/tags'])
+    expect(server.headers[0]?.authorization).toBe('Bearer explicit-remote-key')
+  })
+
+  it('returns an empty Ollama listing and rejects malformed tags data', async () => {
+    const empty = await listingServer({ body: '{"models":[]}' })
+    const malformed = await listingServer({ body: '{"models":{}}' })
+    const ctx = await harness()
+
+    await expect(ctx.llm.discoverModels('llm-pi-ai', { provider: 'ollama', baseURL: empty.url }))
+      .resolves.toEqual([])
+    await expect(ctx.llm.discoverModels('llm-pi-ai', { provider: 'ollama', baseURL: malformed.url }))
+      .rejects.toMatchObject({ code: 'DISCOVERY_FAILED' })
+    await expect(ctx.llm.discoverModels('llm-pi-ai', { provider: 'ollama', baseURL: malformed.url }))
+      .rejects.toThrow(/expected a "models" array from \/api\/tags/)
+  })
+
+  it('reports an unreachable Ollama endpoint and rejects invalid URL schemes', async () => {
+    const ctx = await harness()
+
+    await expect(ctx.llm.discoverModels('llm-pi-ai', {
+      provider: 'ollama',
+      baseURL: 'http://127.0.0.1:9/v1',
+    })).rejects.toMatchObject({ code: 'DISCOVERY_FAILED' })
+    await expect(ctx.llm.discoverModels('llm-pi-ai', {
+      provider: 'ollama',
+      baseURL: 'file:///tmp/ollama',
+    })).rejects.toThrow(/must use HTTP or HTTPS/)
+  })
+
+  it('uses the generic listing for a different route id at an Ollama-shaped endpoint', async () => {
+    const server = await listingServer({ body: '{"data":[{"id":"test-model"}]}' })
+    const ctx = await harness()
+
+    await expect(ctx.llm.discoverModels('llm-pi-ai', {
+      provider: 'another-route',
+      baseURL: `${server.url}/v1`,
+    })).resolves.toEqual([{ id: 'test-model', name: 'test-model' }])
+    expect(server.paths).toEqual(['/v1/models'])
+  })
+
   it('reads an OpenAI-compatible listing and keeps the capacities it discloses', async () => {
     const server = await listingServer({
       body: JSON.stringify({

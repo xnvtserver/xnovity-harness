@@ -3140,6 +3140,8 @@ export interface PiAiProviderProfile {
   apiKeyEnv?: string
   /** Name shown by configuration surfaces; defaults to the route key. */
   displayName?: string
+  /** Whether Ollama is registered for requests; false keeps its profile saved but removes the route. */
+  enabled?: boolean
   /**
    * Wire protocol every model on this route speaks. Omission keeps each
    * installed catalog model's own protocol, which is why a catalog route needs
@@ -4009,11 +4011,11 @@ export interface PresetSpec {
 /** Plugin config: the persona text this composition contributes. */
 export interface Config {
   /**
-   * Persona prose rendered as the `deployment:persona-prefix` section. A template:
+   * Persona prose rendered as the `deployment:persona-prefix` section. Defaults to the Xnovity identity. A template:
    * complete `{{…}}` groups interpolate strictly against registered prompt
    * variables. Empty text drops the section at render, matching the registry.
    */
-  prefix: string
+  prefix?: string
   /**
    * Persona suffix template rendered after first-party guidance. Omitted or empty
    * text shadows the deployment suffix away; interpolation is strict.
@@ -5499,7 +5501,7 @@ export interface Config {
 /** Plugin config: the deployment-authored fragment of the system prompt (see {@link Config.personaPrefix} for its contract). */
 export interface Config {
   /**
-   * Include the fixed DeepSeek Harness identity before the deployment persona (default true). Each assembly reads the
+   * Include the fixed Xnovity Harness identity before the deployment persona (default true). Each assembly reads the
    * current value, as for {@link Config.personaPrefix}: a Session that received the identity is told that it no longer
    * applies once the value turns false.
    */

@@ -24,6 +24,16 @@
 
 可编辑的密钥草稿非空时，输入框内显示眼睛按钮。选择**显示密钥**检查当前输入，选择**隐藏密钥**重新遮住输入。修改输入或恢复为只读文字后会重新遮住密钥。原生密码框不提供剪切；可选中草稿后按 Backspace 清空，或显示明文后再剪切。已保存凭据仍保持只写。
 
+### 使用 Ollama
+
+Ollama 是第三方项目。内置路由使用其 `/api/tags` 探测模型，并通过 OpenAI 兼容的 `/v1` 聊天接口发送请求；加入目录不表示与 Ollama 有关联或认可其项目。从提供商目录添加 **Ollama**；新配置默认启用，端点为 `http://127.0.0.1:11434/v1`。如果服务运行在其他位置，请将**基础 URL**设为该服务的地址。服务必须正在运行且至少安装一个模型。
+
+选择**获取可用模型**会向所配置的服务发送 `GET /api/tags`。请求选择已启用的 `ollama` 路由时，会向该服务发送模型可见内容；只有配置了 API 密钥时才会发送密钥。获取模型发送的是列表请求，不包含对话历史。
+
+Ollama 的 tags 列表不包含上下文或输出限制。Harness 为探测到的模型使用 `contextWindow: 8192` 和 `maxTokens: 1024`，并将 1024 tokens 作为默认输出上限。这些 Harness 侧的值不会设置 Ollama 的运行时上下文，也不能证明服务端 RAM 用量。配置字段见 [`dsh-llm-pi-ai` 参考](../../../packages/llm/llm-pi-ai/README.zh.md#configure-provider-routes)。
+
+关闭**启用 Ollama**会将该路由从模型选择器中移除。开关会保留设置和凭据；已使用 Ollama 的会话不会自动切换。再次发送前，请重新启用 Ollama 或选择其他模型。
+
 ## 添加自定义模型 API
 
 对于中转站、公司网关、自建服务器或已安装目录中不存在的提供商，把卡片切换到**自定义模型 API**。提供小写 Provider ID、基础 URL、API 协议、凭据和至少一个模型。**API 协议**必须选网关实际使用的那一种，选择框提供四种：OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 和 Gemini API，在当前 profile 的 `cordis.patch.yml` 中分别存为 `openai-completions`、`openai-responses`、`anthropic-messages` 和 `google-generative-ai`。Gemini API 的基础 URL 包含 API 版本，例如 `https://gateway.example/v1beta`。一个提供商只使用一种协议，网关同时提供两种时需要建两个提供商。

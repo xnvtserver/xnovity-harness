@@ -80,6 +80,14 @@ interface EditorTarget extends ProviderIdentity {
   declared?: boolean
   /** The route's catalog endpoint (see {@link ProviderEditorProps.defaultBaseURL}). */
   defaultBaseURL?: string
+  /** The route's wire protocol when its profile omits `api`. */
+  defaultApi?: string
+  /** The route's fallback context capacity for models without catalog metadata. */
+  defaultContextWindow?: number
+  /** The route's fallback output capacity for models without catalog metadata. */
+  defaultMaxTokens?: number
+  /** Whether the provider has a retained-settings enable switch. */
+  canDisable?: boolean
   /** Environment used to construct an endpoint (see {@link ProviderEditorProps.baseURLEnv}). */
   baseURLEnv?: readonly string[]
   /** The route's native authentication (see {@link ProviderEditorProps.nativeAuth}). */
@@ -125,6 +133,10 @@ function renderProviderEditor({ target, row, ...props }: ProviderEditorRenderPro
       adapterNs={row.adapterNs}
       {...target.declared === true ? { declared: true } : {}}
       {...target.defaultBaseURL === undefined ? {} : { defaultBaseURL: target.defaultBaseURL }}
+      {...target.defaultApi === undefined ? {} : { defaultApi: target.defaultApi }}
+      {...target.defaultContextWindow === undefined ? {} : { defaultContextWindow: target.defaultContextWindow }}
+      {...target.defaultMaxTokens === undefined ? {} : { defaultMaxTokens: target.defaultMaxTokens }}
+      {...target.canDisable === undefined ? {} : { canDisable: target.canDisable }}
       {...target.baseURLEnv === undefined ? {} : { baseURLEnv: target.baseURLEnv }}
       {...target.nativeAuth === undefined ? {} : { nativeAuth: target.nativeAuth }}
       {...row.credential === undefined ? {} : { credential: row.credential }}
@@ -156,6 +168,10 @@ function DraftProviderEditor({ draft, credentialChecks, schema, operations, t, r
       settingsPath={draft.target.settingsPath}
       operations={operations}
       {...draft.target.defaultBaseURL === undefined ? {} : { defaultBaseURL: draft.target.defaultBaseURL }}
+      {...draft.target.defaultApi === undefined ? {} : { defaultApi: draft.target.defaultApi }}
+      {...draft.target.defaultContextWindow === undefined ? {} : { defaultContextWindow: draft.target.defaultContextWindow }}
+      {...draft.target.defaultMaxTokens === undefined ? {} : { defaultMaxTokens: draft.target.defaultMaxTokens }}
+      {...draft.target.canDisable === undefined ? {} : { canDisable: draft.target.canDisable }}
       {...draft.target.baseURLEnv === undefined ? {} : { baseURLEnv: draft.target.baseURLEnv }}
       {...draft.target.nativeAuth === undefined ? {} : { nativeAuth: draft.target.nativeAuth }}
       {...credentialChecks === undefined ? {} : { credentialChecks }}
@@ -244,6 +260,10 @@ function targetOf(row: ProviderRow): EditorTarget {
     // Only declared routes may expose route-owned fields.
     ...row.entry.declared === true ? { declared: true } : {},
     ...row.entry.defaultBaseURL === undefined ? {} : { defaultBaseURL: row.entry.defaultBaseURL },
+    ...row.entry.defaultApi === undefined ? {} : { defaultApi: row.entry.defaultApi },
+    ...row.entry.defaultContextWindow === undefined ? {} : { defaultContextWindow: row.entry.defaultContextWindow },
+    ...row.entry.defaultMaxTokens === undefined ? {} : { defaultMaxTokens: row.entry.defaultMaxTokens },
+    ...row.entry.canDisable === undefined ? {} : { canDisable: row.entry.canDisable },
     ...row.entry.baseURLEnv === undefined ? {} : { baseURLEnv: row.entry.baseURLEnv },
     ...row.entry.nativeAuth === undefined ? {} : { nativeAuth: row.entry.nativeAuth },
   }
@@ -526,6 +546,9 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                       follows its answer and stays off when it gives none. */}
                   {row.entry.declared === true
                     ? <span className={styles['rowTag']}>{t('customTag')}</span>
+                    : null}
+                  {row.entry.canDisable === true && !row.entry.active
+                    ? <span className={styles['rowTag']}>{t('ollamaDisabled')}</span>
                     : null}
                   {/* The store keeps the account row only while the account lists models. */}
                   {row.entry.provider === 'deepseek-account'

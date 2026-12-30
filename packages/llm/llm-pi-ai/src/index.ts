@@ -25,6 +25,12 @@ import { discoverModels } from './discovery.ts'
 import type { StoredModelDiscoveryProfile } from './discovery.ts'
 import { registerPiAiFlows } from './login.ts'
 import { providerDefaultsOf } from './provider-data.ts'
+import {
+  OLLAMA_DEFAULT_BASE_URL,
+  OLLAMA_DEFAULT_CONTEXT_WINDOW,
+  OLLAMA_DEFAULT_MAX_TOKENS,
+  OLLAMA_PROVIDER_ID,
+} from './ollama.ts'
 import { PiAiProviderRegistry, routesInEffect } from './registry.ts'
 import type { PiAiRowRoutes } from './registry.ts'
 import type { PiAiRequestHeaderContext } from './types.ts'
@@ -86,6 +92,7 @@ function registrationFacts(profiles: ReadonlyMap<string, ResolvedPiAiProviderPro
       provider,
       displayName: profile.displayName,
       retryPolicy: profile.retryPolicy,
+      enabled: profile.enabled !== false,
     }))
     .sort((left, right) => left.provider.localeCompare(right.provider))
 }
@@ -116,10 +123,18 @@ function directoryEntries(
       // route is still one pi-ai knows.
       declared: installed === undefined,
       ...installed === undefined ? {} : providerDefaultsOf(installed),
+      ...provider === OLLAMA_PROVIDER_ID ? {
+        defaultApi: 'openai-completions',
+        defaultBaseURL: OLLAMA_DEFAULT_BASE_URL,
+        defaultContextWindow: OLLAMA_DEFAULT_CONTEXT_WINDOW,
+        defaultMaxTokens: OLLAMA_DEFAULT_MAX_TOKENS,
+        canDisable: true,
+      } : {},
       ...error === undefined ? {} : { error },
     })
   }
   for (const provider of catalogProviderIds()) declare(provider, provider)
+  declare(OLLAMA_PROVIDER_ID, 'Ollama')
   for (const [provider, profile] of profiles) declare(provider, profile.displayName, profile.catalogError)
   return [...entries.values()]
 }
@@ -301,7 +316,9 @@ export function apply(ctx: Context, config: Config): void {
     // conflicting route leaves the previous routes serving requests, and
     // `registeredFacts` only advances once the registry actually holds the
     // new set — so returning to a working configuration always re-applies.
-    const routes = [...profiles().keys()]
+    const routes = [...profiles()]
+      .filter(([, profile]) => profile.enabled !== false)
+      .map(([provider]) => provider)
     if (registration === undefined) {
       // Dormant bare mount: nothing is registered until a section or a
       // provider row supplies a profile, and without either it stays that way.

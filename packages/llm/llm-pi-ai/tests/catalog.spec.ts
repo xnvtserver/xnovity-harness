@@ -72,6 +72,73 @@ async function harness(config: LlmPiAi.Options): Promise<Context> {
 }
 
 describe('hand-declared providers', () => {
+  it('uses Ollama route defaults without adding a credential or contacting DeepSeek', async () => {
+    const server = await mockServer([{ events: textEvents }])
+    const ctx = await harness({
+      providers: {
+        ollama: {
+          baseURL: `${server.url}/v1`,
+          models: [{ id: 'test-model:latest' }],
+        },
+      },
+    })
+
+    const messages = [createUserMessage({
+      content: [{ type: 'text', text: 'hello' }],
+      source: { kind: 'test' },
+    })]
+    const info = await ctx.llm.resolveModelInfo('ollama', 'test-model:latest')
+    const callConfig = await ctx.llm.resolveCallConfig({
+      provider: 'ollama',
+      model: 'test-model:latest',
+    })
+    expect(info).toMatchObject({ context: { contextWindow: 8192 }, defaultMaxTokens: 1024 })
+    expect(callConfig.maxTokens).toBe(1024)
+    const local = resolveProfiles({ ollama: { models: [{ id: 'test-model:latest' }] } }).get('ollama')
+    expect(local?.piProvider?.getModels()[0]).toMatchObject({
+      api: 'openai-completions',
+      baseUrl: 'http://127.0.0.1:11434/v1',
+      contextWindow: 8192,
+      maxTokens: 1024,
+    })
+    const result = await assemble(ctx, {
+      provider: 'ollama',
+      model: 'test-model:latest',
+      messages,
+    })
+
+    expect(result.message.content).toEqual([{ type: 'text', text: 'hello' }])
+    expect(server.paths).toEqual(['/v1/chat/completions'])
+    expect(server.requests[0]).toMatchObject({ max_completion_tokens: 1024 })
+    expect(server.headers[0]?.authorization).toBeUndefined()
+    expect(local?.defaultContextWindow).toBe(8192)
+    expect(local?.defaultMaxTokens).toBe(1024)
+  })
+
+  it('keeps disabled Ollama settings but removes its route from new requests', async () => {
+    const ctx = await harness({
+      providers: {
+        deepseek: {},
+        ollama: { enabled: false, displayName: 'Local Ollama', models: [{ id: 'test-model:latest' }] },
+      },
+    })
+
+    expect(ctx.llm.listProviders().map(provider => provider.id)).toContain('deepseek')
+    expect(ctx.llm.listProviders().map(provider => provider.id)).not.toContain('ollama')
+    expect(ctx.llm.listConfigurableProviders()).toContainEqual(expect.objectContaining({
+      provider: 'ollama',
+      displayName: 'Local Ollama',
+      canDisable: true,
+    }))
+    await expect(ctx.llm.resolveModelInfo('ollama', 'test-model:latest'))
+      .rejects.toMatchObject({ code: 'NO_ADAPTER' })
+  })
+
+  it('rejects the Ollama-only enabled field on other routes', () => {
+    expect(() => resolveProfiles({ 'acme-gateway': { enabled: false } }))
+      .toThrow('only Ollama supports this field')
+  })
+
   it('serves a route pi-ai has never heard of from its own declaration', async () => {
     const server = await mockServer([{ events: textEvents }])
     const ctx = await harness(gateway(`${server.url}/v1`))
@@ -146,7 +213,7 @@ describe('hand-declared providers', () => {
     // Membership of the catalog, not of the settings document: a shipped
     // provider carries a stored profile the moment anyone corrects it.
     expect(directory.filter(entry => entry.declared).map(entry => entry.provider))
-      .toEqual(['acme-gateway'])
+      .toEqual(['ollama', 'acme-gateway'])
     expect(directory.find(entry => entry.provider === 'deepseek')?.declared).toBe(false)
   })
 
@@ -1278,6 +1345,16 @@ describe('configurable-provider directory', () => {
     expect(offered).toContain('openai')
     expect(offered).toContain('azure')
     expect(offered).not.toContain('azure-openai-responses')
+    expect(ctx.llm.listConfigurableProviders()).toContainEqual(expect.objectContaining({
+      provider: 'ollama',
+      displayName: 'Ollama',
+      declared: true,
+      defaultApi: 'openai-completions',
+      defaultBaseURL: 'http://127.0.0.1:11434/v1',
+      defaultContextWindow: 8192,
+      defaultMaxTokens: 1024,
+      canDisable: true,
+    }))
   })
 
   it('leaves out an installed catalog route that ships no chat model', async () => {

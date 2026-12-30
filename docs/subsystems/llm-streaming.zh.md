@@ -525,6 +525,14 @@ interface LlmConfigurableProvider {
   defaultBaseURL?: string
   /** Environment variables used to construct a provider endpoint; absent when none are reported. */
   baseURLEnv?: readonly string[]
+  /** Wire protocol used when a declared route omits its `api` field. */
+  defaultApi?: string
+  /** Context fallback used when a model entry and installed catalog report no capacity. */
+  defaultContextWindow?: number
+  /** Output-capability fallback used when a model entry and installed catalog report no capacity. */
+  defaultMaxTokens?: number
+  /** Whether a settings surface may disable this route while retaining its profile. */
+  canDisable?: boolean
   /** Authentication the adapter performs when the profile names no credential reference; absent when it reports none. */
   nativeAuth?: LlmNativeAuth
   /** Configuration diagnostic for repair; unaffected models may remain serviceable. */

@@ -64,6 +64,10 @@ export interface ProviderDirectoryEntry {
   readonly active: boolean
   readonly declared?: boolean
   readonly defaultBaseURL?: string
+  readonly defaultApi?: string
+  readonly defaultContextWindow?: number
+  readonly defaultMaxTokens?: number
+  readonly canDisable?: boolean
   readonly baseURLEnv?: readonly string[]
   readonly nativeAuth?: LlmNativeAuth
   readonly error?: string
@@ -89,6 +93,10 @@ export function joinProviderDirectory(
     active: active.has(entry.provider),
     ...entry.declared === undefined ? {} : { declared: entry.declared },
     ...entry.defaultBaseURL === undefined ? {} : { defaultBaseURL: entry.defaultBaseURL },
+    ...entry.defaultApi === undefined ? {} : { defaultApi: entry.defaultApi },
+    ...entry.defaultContextWindow === undefined ? {} : { defaultContextWindow: entry.defaultContextWindow },
+    ...entry.defaultMaxTokens === undefined ? {} : { defaultMaxTokens: entry.defaultMaxTokens },
+    ...entry.canDisable === undefined ? {} : { canDisable: entry.canDisable },
     ...entry.baseURLEnv === undefined ? {} : { baseURLEnv: entry.baseURLEnv },
     ...entry.nativeAuth === undefined ? {} : { nativeAuth: entry.nativeAuth },
     ...entry.error === undefined ? {} : { error: entry.error },

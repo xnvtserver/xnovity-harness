@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record for 2026-12-30-ollama-provider-route.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-12-30-ollama-provider-route.md
+/agent-note-ollama-provider-route:
+  en: ed78b441442920c6
+  zh: 2cdce817bfd42413
+/agent-note-ollama-provider-route/problem:
+  en: c557fd08e699b2dc
+  zh: 239099dc3bb10dea
+/agent-note-ollama-provider-route/decision:
+  en: 425f0c33780ddbe3
+  zh: eea797c3407c7290
+/agent-note-ollama-provider-route/alternatives-considered:
+  en: 997bae6dbd08a67f
+  zh: 681e93d4ea04d465
+/agent-note-ollama-provider-route/consequences:
+  en: d3e566c05546cc9b
+  zh: af31ab5c18045feb
+/agent-note-ollama-provider-route/verification:
+  en: 77d0a4603c02cb5a
+  zh: c72a4c81e60f3299

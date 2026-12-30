@@ -18,11 +18,14 @@
   en: ca6d2dfeed5d75be
   zh: 19b97a2b800dfcb3
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/when-to-choose-it:
-  en: f3b761c7c7ecb82f
-  zh: e10d999aa348ef86
+  en: 94d3c65f2a2dea12
+  zh: cbcb86349a300b31
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/configure-provider-routes:
-  en: 081a1eaf2255077f
-  zh: 94ffaf9194094f5a
+  en: 5643207cdf47f2a2
+  zh: 5552e03bf884fea5
+/deepseek-ai-dsh-llm-pi-ai/use-this-package/configure-provider-routes/ollama:
+  en: f89dc2f6590f8c86
+  zh: ccc919dd0bea901c
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/add-a-route-from-another-composition-layer:
   en: 78c8cd4f901dedbc
   zh: ea57ceceb461f934

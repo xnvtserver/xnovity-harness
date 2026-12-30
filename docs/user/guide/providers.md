@@ -24,6 +24,16 @@ A saved key appears as read-only text: its masked preview, followed by the **Rep
 
 An editable, nonempty key draft has an eye button. Select **Show secret** to check what you typed, and **Hide secret** to mask it again. Changing the input or returning to read-only text masks it again. Native password fields do not offer cut; select the draft and press Backspace to erase it, or reveal it before cutting. Stored credentials remain write-only.
 
+### Use Ollama
+
+Ollama is an external project. The built-in route implements its `/api/tags` model discovery and OpenAI-compatible `/v1` chat requests; inclusion does not imply affiliation or endorsement. Add **Ollama** from the provider catalog; new profiles are enabled by default and use `http://127.0.0.1:11434/v1`. If the server runs elsewhere, set **Base URL** to that server. The server must be running and have at least one model installed.
+
+Choose **Fetch available models** to send `GET /api/tags` to the configured server. Requests that select the enabled `ollama` route send their model-visible content to that server; no API key is sent unless you configure one. Fetching models sends the listing request, not conversation history.
+
+Ollama's tags listing does not include context or output limits. Harness uses `contextWindow: 8192` and `maxTokens: 1024` for discovered models, and uses 1024 tokens as the default output cap. These Harness-side values do not set Ollama's runtime context or establish server RAM usage. See the [`dsh-llm-pi-ai` reference](../../../packages/llm/llm-pi-ai/README.md#configure-provider-routes) for profile details.
+
+Turn off **Enable Ollama** to remove the route from the model picker. The switch retains its settings and credential; sessions that already use Ollama are not redirected. Re-enable Ollama or choose another model before sending again.
+
 ## Add a custom model API
 
 Switch the card to **Custom model API** for a relay, a company gateway, a self-hosted server, or any provider absent from the installed catalog. Supply a lowercase Provider ID, base URL, API protocol, credential, and at least one model. The **API protocol** must be the one your gateway speaks, and the picker offers four: OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, and Gemini API, stored in the active profile's `cordis.patch.yml` as `openai-completions`, `openai-responses`, `anthropic-messages`, and `google-generative-ai`. A Gemini API base URL includes the API version, such as `https://gateway.example/v1beta`. A provider speaks one protocol, so a gateway that serves two needs two providers.

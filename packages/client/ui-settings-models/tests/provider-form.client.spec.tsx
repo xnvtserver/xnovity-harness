@@ -31,6 +31,7 @@ const PiAiConfig = Schema.object({
     apiKey: Schema.string().role('secret'),
     apiKeyEnv: Schema.string().role('credential-ref'),
     displayName: Schema.string(),
+    enabled: Schema.boolean(),
     api: Schema.union(PROTOCOLS),
     baseURL: Schema.string(),
     models: Schema.array(Schema.object({
@@ -128,7 +129,14 @@ function scriptedFace(options: {
           displayName: provider,
           settingsNs: 'llm-pi-ai',
           settingsPath: ['providers', provider],
-          declared: options.declaredRoutes?.includes(provider) ?? false,
+          declared: provider === 'ollama' || (options.declaredRoutes?.includes(provider) ?? false),
+          ...provider === 'ollama' ? {
+            defaultApi: 'openai-completions',
+            defaultBaseURL: 'http://127.0.0.1:11434/v1',
+            defaultContextWindow: 8192,
+            defaultMaxTokens: 1024,
+            canDisable: true,
+          } : {},
         })),
       ))),
       discoverModels: discover,
@@ -333,6 +341,65 @@ describe('reasoningLevelChoices', () => {
 })
 
 describe('model list editing', () => {
+  it('uses Ollama endpoint and conservative capacity defaults in its provider editor', async () => {
+    const discover = vi.fn(() => Promise.resolve(ok([])))
+    await mountSection({ discover, providers: { ollama: {} } })
+    openEditor('ollama')
+
+    expect(screen.getByLabelText<HTMLSelectElement>(en.customApi).value).toBe('openai-completions')
+    fireEvent.click(screen.getByRole('button', { name: en.fetchModels }))
+    await waitFor(() => { expect(discover).toHaveBeenCalled() })
+    expect(lastProbe(discover)).toMatchObject({
+      provider: 'ollama',
+      baseURL: 'http://127.0.0.1:11434/v1',
+      api: 'openai-completions',
+    })
+    expect(screen.getByText(en.fetchEmptyOllama)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: en.addModel }))
+    expect(screen.getByLabelText<HTMLInputElement>(`${en.contextWindow} 1`).value).toBe('8192')
+    expect(screen.getByLabelText<HTMLInputElement>(`${en.maxTokens} 1`).value).toBe('1024')
+  })
+
+  it('disables Ollama without deleting its profile, model list, or credential reference', async () => {
+    const profile = {
+      enabled: true,
+      apiKeyEnv: 'OLLAMA_API_KEY',
+      baseURL: 'http://127.0.0.1:11434/v1',
+      models: [{ id: 'test-model:latest', maxTokens: 1024 }],
+    }
+    const { mutate, face } = scriptedFace({ providers: { ollama: profile } })
+    await mountSection({ providers: { ollama: profile }, mutate })
+    openEditor('ollama')
+
+    fireEvent.click(screen.getByRole('switch', { name: en.ollamaEnabled }))
+    expect(screen.getByRole('switch', { name: en.ollamaEnabled }).getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(screen.getByText(en.apply))
+    await waitFor(() => { expect(mutate).toHaveBeenCalledOnce() })
+
+    expect(firstMutate(mutate).ops).toEqual([
+      { op: 'set', path: ['providers', 'ollama', 'enabled'], value: false },
+    ])
+    expect(face.credentials.unset).not.toHaveBeenCalled()
+    expect(face.credentials.set).not.toHaveBeenCalled()
+  })
+
+  it('shows an inherited disabled Ollama profile as disabled before a user override', async () => {
+    const inherited = {
+      enabled: false,
+      baseURL: 'http://127.0.0.1:11434/v1',
+      models: [{ id: 'test-model:latest' }],
+    }
+    await mountSection({
+      providers: { ollama: inherited },
+      userProviders: {},
+      baseProviders: { ollama: inherited },
+    })
+    openEditor('ollama')
+
+    expect(screen.getByRole('switch', { name: en.ollamaEnabled }).getAttribute('aria-checked')).toBe('false')
+  })
+
   it('changes image input without rewriting a neighboring model declaration', async () => {
     const neighbor = { id: 'vision', input: ['image'], name: 'Kept vision model' }
     const { mutate } = await mountSection({

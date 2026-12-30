@@ -72,6 +72,10 @@ export interface ModelListEditorProps {
   reasoningLevelsOnly?: boolean | undefined
   /** Route input types for models absent from the installed catalog. */
   defaultInput?: readonly string[] | undefined
+  /** Fallback context capacity shown and applied to a new model row. */
+  defaultContextWindow?: number | undefined
+  /** Fallback output capacity shown and applied to a new model row. */
+  defaultMaxTokens?: number | undefined
   /** Whether the user layer currently owns the whole array; absent on a create. */
   overridden?: boolean
   /** Whether the heading folds the list; a card that requires a model passes `false`. */
@@ -110,15 +114,12 @@ export interface ModelListEditorProps {
 
 /**
  * What an empty capacity field is worth, shown as its placeholder so a row left
- * blank does not read as a model with no capacity at all.
- *
- * These hints match llm-pi-ai's built-in `defaultContextWindow` and
- * `defaultMaxTokens` in decimal K/M notation. Provider overrides are not
- * available to this component and are not reflected in the hints.
+ * blank does not read as a model with no capacity at all. The provider's
+ * configured fallbacks take precedence over the package defaults.
  */
-const CAPACITY_HINT: Readonly<Record<CapacityField, string>> = {
-  contextWindow: '1M',
-  maxTokens: '128K',
+const DEFAULT_CAPACITY: Readonly<Record<CapacityField, number>> = {
+  contextWindow: 1_000_000,
+  maxTokens: 128_000,
 }
 
 /**
@@ -147,6 +148,7 @@ function adopt(candidate: LlmDiscoveredModel): ModelDraft {
 function ModelRowItem({
   index, model, rowKey, order, expanded, failures, inputFallback, inputLoading,
   reasoningLevels, reasoningLevelsOnly, disabled, t, models, onChange, patch, rowState,
+  defaultContextWindow, defaultMaxTokens,
 }: {
   readonly index: number
   readonly model: ModelDraft
@@ -169,10 +171,16 @@ function ModelRowItem({
   readonly patch: (index: number, next: Record<string, string | number | undefined>) => void
   /** Row identities, disclosures, and capacity text. */
   readonly rowState: ReturnType<typeof useModelRows>
+  readonly defaultContextWindow?: number | undefined
+  readonly defaultMaxTokens?: number | undefined
 }) {
+  const capacityDefaults: Readonly<Record<CapacityField, number>> = {
+    contextWindow: defaultContextWindow ?? DEFAULT_CAPACITY.contextWindow,
+    maxTokens: defaultMaxTokens ?? DEFAULT_CAPACITY.maxTokens,
+  }
   const capacity = (field: CapacityField): { value: string; placeholder: string; onChange: (text: string) => void } => ({
     value: rowState.rows[index]?.editing.get(field) ?? capacitySpelling(numberOf(model, field)),
-    placeholder: CAPACITY_HINT[field],
+    placeholder: formatCapacity(capacityDefaults[field]),
     onChange: (text: string) => {
       rowState.edit(index, field, text)
       patch(index, { [field]: parseCapacity(text) })
@@ -292,7 +300,7 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
       const found = answer.models
       if (catalogProvider !== undefined) setInheritedCatalog({ provider: catalogProvider, models: found })
       if (found.length === 0) {
-        setFailure(t('fetchEmpty'))
+        setFailure(t(probe.provider === 'ollama' ? 'fetchEmptyOllama' : 'fetchEmpty'))
         return
       }
       setCandidateQuery('')
@@ -438,6 +446,8 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
             inputLoading={catalogProvider !== undefined && catalog === undefined}
             reasoningLevels={props.reasoningLevels}
             reasoningLevelsOnly={props.reasoningLevelsOnly}
+            defaultContextWindow={props.defaultContextWindow}
+            defaultMaxTokens={props.defaultMaxTokens}
             disabled={disabled}
             t={t}
             models={models}
@@ -451,7 +461,13 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
         type="button"
         className={styles['addModelButton']}
         disabled={disabled}
-        onClick={() => { onChange([...models, { id: '' }]) }}
+        onClick={() => {
+          onChange([...models, {
+            id: '',
+            ...props.defaultContextWindow === undefined ? {} : { contextWindow: props.defaultContextWindow },
+            ...props.defaultMaxTokens === undefined ? {} : { maxTokens: props.defaultMaxTokens },
+          }])
+        }}
       >
         <IconPlusOutlineRegular size={14} />
         {t('addModel')}

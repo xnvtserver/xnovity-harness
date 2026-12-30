@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
 import type { CredentialInfo, LlmNativeAuth, SettingsNamespaceView, SettingsPathOpView } from '@deepseek-ai/dsh-api-remotes/client'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Switch, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import {
   DeepSeekModelsEditor, modelDrafts, validateDeepSeekModels,
 } from './DeepSeekModelsEditor.tsx'
@@ -61,6 +61,8 @@ export interface ProviderEditorProps {
    * override every one of them and the card does not offer it.
    */
   declared?: boolean
+  /** Whether this provider has an enable switch that preserves its profile. */
+  canDisable?: boolean
   /** The owning namespace view (schema, layers, secrets). */
   namespace: SettingsNamespaceView
   /**
@@ -76,6 +78,12 @@ export interface ProviderEditorProps {
   operations: ModelsOperations
   /** Endpoint the route uses when its profile sets no `baseURL`; absent when the adapter reports none. */
   defaultBaseURL?: string
+  /** Wire protocol used when the route profile omits `api`. */
+  defaultApi?: string
+  /** Context fallback used when a model entry and installed catalog report no capacity. */
+  defaultContextWindow?: number
+  /** Output fallback used when a model entry and installed catalog report no capacity. */
+  defaultMaxTokens?: number
   /** Environment variables used by the provider to construct its endpoint. */
   baseURLEnv?: readonly string[]
   /** Authentication the route performs when its profile names no credential reference; absent when the adapter reports none. */
@@ -223,6 +231,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   const node = useMemo(() => schema.nodeAtPath(root, settingsPath), [root, schema, settingsPath])
   const fallback = schema.getPath(namespace.value, settingsPath)
   const disabled = props.readOnly || busy
+  const providerEnabled = (schema.getPath(draft, ['enabled']) ?? schema.getPath(fallback, ['enabled'])) !== false
   const adapterNs = props.adapterNs ?? namespace.ns
   const layout = layoutOf(adapterNs)
   const keyRef = refFor(schema, namespace, settingsPath, props.provider)
@@ -263,7 +272,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   )
   // What the form currently shows, which is what an interrogation must ask and
   // what decides the protocol's own constraints: an edited-but-unsaved protocol.
-  const probeApi = stringAt(draft, 'api') ?? stringAt(fallback, 'api')
+  const probeApi = stringAt(draft, 'api') ?? stringAt(fallback, 'api') ?? props.defaultApi
   const reasoning = protocolReasoningLevels(probeApi, schemaReasoningLevels)
   const editsReasoning = reasoning.levels.length > 0
   const validateModels = (value: unknown): DeepSeekModelsValidationFailure | ReasoningEffortsFailure | undefined =>
@@ -300,7 +309,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   const shownKeyFailure = credentialRequiredFailure ?? keyFailure
   const keyRequirementQuiet = protocolKeyMissing && !refused.keyMissing
   // An edited-but-unsaved endpoint, and a key typed but not yet stored.
-  const probeBaseURL = stringAt(draft, 'baseURL') ?? stringAt(fallback, 'baseURL')
+  const probeBaseURL = stringAt(draft, 'baseURL') ?? stringAt(fallback, 'baseURL') ?? props.defaultBaseURL
   const probe = {
     settingsNs: adapterNs,
     // Naming the route lets an adapter that already describes it answer from
@@ -448,6 +457,10 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
       : schema.setPath(current, ['retryPolicy'], next))
   }, [schema])
 
+  const changeEnabled = useCallback((enabled: boolean): void => {
+    setDraft(current => schema.setPath(current, ['enabled'], enabled))
+  }, [schema])
+
   const submit = useCallback((): void => {
     if ((props.credentialOnly !== true && modelFailure !== undefined)
       || retryFailure !== undefined || shownKeyFailure !== undefined) {
@@ -494,8 +507,9 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     const customModels = schema.getPath(draft, ['models'])
     const modelsOverridden = schema.hasPath(draft, ['models'])
     const models = modelDrafts(modelsOverridden ? customModels : inheritedModels())
-    const defaultContextWindow = schema.getPath(fallback, ['defaultContextWindow'])
-    const defaultMaxTokens = schema.getPath(fallback, ['maxTokens'])
+    const defaultContextWindow = schema.getPath(fallback, ['defaultContextWindow']) ?? props.defaultContextWindow
+    const defaultMaxTokens = schema.getPath(fallback, [family === 'deepseek' ? 'maxTokens' : 'defaultMaxTokens'])
+      ?? props.defaultMaxTokens
     const defaultInput = schema.getPath(fallback, ['defaultInput'])
     const baseURL = stringAt(fallback, 'baseURL') ?? props.defaultBaseURL
     const endpointHint = family === 'deepseek' ? t('deepSeekEndpointHint')
@@ -514,6 +528,25 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     }
     return (
       <>
+        {family === 'pi-ai' && props.canDisable === true
+          ? (
+            <div className={styles['field']}>
+              <div className={styles['providerToggleHead']}>
+                <span className={styles['fieldLabel']}>{t('ollamaEnabled')}</span>
+                <Switch
+                  checked={providerEnabled}
+                  label={t('ollamaEnabled')}
+                  describedBy={`${props.provider}-enabled-hint`}
+                  disabled={disabled}
+                  onChange={changeEnabled}
+                />
+              </div>
+              <p id={`${props.provider}-enabled-hint`} className={styles['advancedHint']}>
+                {t('ollamaEnabledHint')}
+              </p>
+            </div>
+          )
+          : null}
         {!keylessNativeAuth
           && <div className={styles['field']}>
             <span className={styles['fieldLabel']}>
@@ -567,6 +600,8 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                     reasoningLevels={reasoning.levels}
                     reasoningLevelsOnly={reasoning.levelsOnly}
                     defaultInput={Array.isArray(defaultInput) ? defaultInput : undefined}
+                    defaultContextWindow={typeof defaultContextWindow === 'number' ? defaultContextWindow : undefined}
+                    defaultMaxTokens={typeof defaultMaxTokens === 'number' ? defaultMaxTokens : undefined}
                     probe={probe}
                     probeBlocked={keyRemoval !== undefined ? 'keyRemovePending' : shownKeyFailure}
                     operations={operations}

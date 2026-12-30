@@ -33,6 +33,7 @@ kind: "package-reference"
 
 当同一组合服务多个提供方、某条路由需要 pi-ai 目录默认值并修正少数字段、或必须通过自有端点与协议到达手工声明网关时，选择本适配器。当部署不需要其他提供方时，选择 `dsh-llm-deepseek` 直连 DeepSeek 路由。两个适配器可以同时挂载，因为它们的路由名不冲突；注册其他适配器已拥有的路由会导致插件加载失败。
 
+<a id="configure-provider-routes"></a>
 ### 配置提供方路由
 
 每个 profile 都可以设置 `retryPolicy`；省略时使用 normal mode、最多重试五次。`apiKeyEnv` 是按请求经 harness 凭据 seam 解析的凭据引用，因此配置文件绝不包含密钥；解析为空的引用会让请求以 `MISSING_CREDENTIAL` 失败。省略它会让路由保持已配置但无密钥（configured-but-keyless）状态，对已安装目录路由而言即交由 pi-ai 提供方原生的环境发现。
@@ -103,6 +104,14 @@ kind: "package-reference"
 pi 不暴露单独的软字节目标，共享编码器的 `imageTargetBytes` 等于最终 `maxImageBytes`。质量阶梯结束后仍超限的图片会继续缩小尺寸并重新编码，直到满足上限；无法满足的极小上限会明确报错。存储附件保持不变。图片描述和截图坐标使用最终编码尺寸。调大 `requestImageBudgetCount` 会减小每张图的分配额度，调小则增加额度；总预算仍按实际载荷执行。
 
 生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-llm-pi-ai)是每个受支持字段及其 JSDoc 的穷尽式真源。
+
+#### Ollama
+
+内置的 `ollama` 路由默认使用 `openai-completions` 协议和 `http://127.0.0.1:11434/v1`。它向配置的服务发送 `GET /api/tags` 以发现模型；只有用户采纳后，返回的 tag ID 才会加入模型列表。Ollama 是第三方项目；此集成实现其 tags 列表与 OpenAI 兼容的聊天请求路径，不表示与其有关联或认可其项目。
+
+添加 Ollama 配置时，路由默认启用。选择该路由会将模型可见的请求内容发送到其 `baseURL`；端点运营者会收到这些内容，本包不运营该服务。请求会携带 harness 应用归属 `User-Agent`；配置 API 密钥时会以 bearer 认证发送，默认不发送 API 密钥。用户获取模型时，Models 页会发送 tags 列表请求。设置 `enabled: false` 或关闭**启用 Ollama**，可在保留配置和凭据的同时将路由从注册与模型选择器中移除。已有会话不会自动切换；重新启用路由或选择其他模型前，其下一个 Ollama 请求会以 `NO_ADAPTER` 失败。
+
+Ollama 的 `/api/tags` 响应不提供模型容量。未描述的模型使用 Harness `contextWindow` 回退值 8192，以及 `maxTokens` 回退值和默认请求上限 1024。这些值影响 Harness 侧的输入拟合和输出限制；`contextWindow` 不会设置 Ollama 运行时上下文，本集成也不能证明服务端内存占用会降低。tags 响应缺失或格式不正确时，模型发现会失败；发现结果为空时，可手动添加模型 ID 或先在服务端安装模型。
 
 <a id="add-a-route-from-another-composition-layer"></a>
 ### 由其他配置层添加路由

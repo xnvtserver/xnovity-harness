@@ -54,6 +54,23 @@ it('uses provider input defaults for a model absent from the installed catalog',
   expect(onChange).toHaveBeenCalledWith([{ id: 'custom', input: ['text', 'image'] }])
 })
 
+it('reports an empty Ollama server listing with an actionable local-model instruction', async () => {
+  render(<ModelListEditor
+    models={[]} onChange={vi.fn()} probe={{
+      settingsNs: 'llm-pi-ai',
+      provider: 'ollama',
+      baseURL: 'http://127.0.0.1:11434/v1',
+      api: 'openai-completions',
+    }}
+    disabled={false} attempt={0} t={key => en[key]} onBusyChange={() => {}}
+    operations={operations(() => Promise.resolve({ kind: 'found', models: [] }))}
+  />)
+
+  fireEvent.click(screen.getByRole('button', { name: en.fetchModels }))
+
+  expect(await screen.findByText(en.fetchEmptyOllama)).toBeTruthy()
+})
+
 it('inherits catalog inputs once an incomplete draft has a model id', async () => {
   const onChange = vi.fn()
   const props = {
